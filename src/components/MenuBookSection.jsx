@@ -215,38 +215,7 @@ export default function MenuBookSection() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1, justifyContent: 'center' }}>
             {spread.dishes.map((dish) => {
               const stampedCount = stampedIds[dish.id] || 0;
-              const thumbModel =
-                spread.id === 'burgers'
-                  ? 'burger'
-                  : spread.id === 'pizzas'
-                  ? dish.id.includes('white')
-                    ? 'white-pizza'
-                    : dish.id.includes('burnt')
-                    ? 'burnt-pizza'
-                    : dish.id.includes('slice')
-                    ? 'slice'
-                    : 'pizza'
-                  : spread.id === 'chicken'
-                  ? dish.id.includes('fries')
-                    ? 'fries'
-                    : dish.id.includes('wings')
-                    ? 'wings'
-                    : dish.id.includes('nuggets')
-                    ? 'nuggets'
-                    : 'bucket'
-                  : spread.id === 'sweet'
-                  ? dish.id.includes('donut')
-                    ? 'donut'
-                    : dish.id.includes('dips')
-                    ? 'dips'
-                    : dish.id.includes('lime')
-                    ? 'lime'
-                    : 'cola'
-                  : dish.id.includes('wheel')
-                  ? 'pizza'
-                  : dish.id.includes('crunch')
-                  ? 'bucket'
-                  : 'burger';
+              const thumbModel = dish.model || 'burger';
 
               return (
                 <button

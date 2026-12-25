@@ -101,18 +101,45 @@ export default function Preloader({ onDone }) {
           BURGER
         </div>
 
-        {/* Flat bottom bun */}
+        {/* Bottom bun matching 02-preloader */}
         <div
           style={{
             marginTop: 4,
-            width: 140,
+            width: 144,
             height: 24,
-            borderRadius: '6px 6px 14px 14px',
+            borderRadius: '8px 8px 16px 16px',
             background: '#2B2B2B',
+            position: 'relative',
             transform: stage >= 0 ? 'scaleX(1)' : 'scaleX(0.4)',
             transition: 'transform 250ms ease',
           }}
-        />
+        >
+          <span
+            style={{
+              position: 'absolute',
+              right: 26,
+              top: -4,
+              width: 24,
+              height: 10,
+              borderRadius: '0 0 12px 12px',
+              background: '#FFFFFF',
+            }}
+          />
+          {stage >= 2 && (
+            <span
+              style={{
+                position: 'absolute',
+                right: -22,
+                bottom: 0,
+                fontSize: 16,
+                fontWeight: 800,
+                color: '#2B2B2B',
+              }}
+            >
+              ®
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

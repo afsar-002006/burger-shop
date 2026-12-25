@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { getFoodThumbnail } from '../three/thumbnailRenderer';
 
 const cutoutCache = new Map();
 const pendingCache = new Map();
 
 /**
- * Strips connected solid white background from studio food photos via border BFS flood-fill,
- * optionally applying color shifts (e.g. lime soda can) or slice wedge crops.
+ * Strips connected solid white background from studio food photos via border BFS flood-fill.
  */
 export function getTransparentCutout(src, variant = 'default') {
   if (!src) return Promise.resolve('');
@@ -29,9 +27,7 @@ export function getTransparentCutout(src, variant = 'default') {
         canvas.height = h;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-        if (variant === 'lime') {
-          ctx.filter = 'hue-rotate(112deg) saturate(1.15) brightness(0.98)';
-        } else if (variant === 'white-pizza') {
+        if (variant === 'white-pizza') {
           ctx.filter = 'saturate(0.35) brightness(1.12) contrast(0.95)';
         } else if (variant === 'burnt-pizza') {
           ctx.filter = 'contrast(1.18) brightness(0.9) saturate(1.1)';
@@ -82,7 +78,6 @@ export function getTransparentCutout(src, variant = 'default') {
           if (y < h - 1) enqueue(idx + w);
         }
 
-        // Smooth 1px edge anti-aliasing
         for (let y = 1; y < h - 1; y++) {
           for (let x = 1; x < w - 1; x++) {
             const idx = y * w + x;
@@ -99,25 +94,6 @@ export function getTransparentCutout(src, variant = 'default') {
         }
 
         ctx.putImageData(imgData, 0, 0);
-
-        if (variant === 'slice') {
-          const sliceCanvas = document.createElement('canvas');
-          sliceCanvas.width = w;
-          sliceCanvas.height = h;
-          const sctx = sliceCanvas.getContext('2d');
-          sctx.beginPath();
-          sctx.moveTo(w * 0.5, h * 0.5);
-          sctx.lineTo(w * 0.96, h * 0.25);
-          sctx.lineTo(w * 0.96, h * 0.78);
-          sctx.closePath();
-          sctx.clip();
-          sctx.drawImage(canvas, 0, 0);
-          const sliceUrl = sliceCanvas.toDataURL('image/png');
-          cutoutCache.set(cacheKey, sliceUrl);
-          resolve(sliceUrl);
-          return;
-        }
-
         const outUrl = canvas.toDataURL('image/png');
         cutoutCache.set(cacheKey, outUrl);
         resolve(outUrl);
@@ -134,48 +110,73 @@ export function getTransparentCutout(src, variant = 'default') {
   return promise;
 }
 
+const DIRECT_PNG_MAP = {
+  'burger-tower': '/assets/items/burger-tower.png',
+  'burger-double-clean': '/assets/items/burger-double-clean.png',
+  'burger-smoke': '/assets/items/burger-smoke.png',
+  'burger-crunch': '/assets/items/burger-crunch.png',
+  'burger-rye': '/assets/items/burger-rye.png',
+  'burger-garden': '/assets/items/burger-garden.png',
+  'burger-single': '/assets/items/burger-single.png',
+  fries: '/assets/items/fries-boat.png',
+  'fries-boat': '/assets/items/fries-boat.png',
+  'fries-cone': '/assets/items/fries-cone.png',
+  'fries-smoky': '/assets/items/fries-smoky.png',
+  'fries-herb': '/assets/items/fries-herb.png',
+  'fries-wedges': '/assets/items/fries-wedges.png',
+  'fries-sweet': '/assets/items/fries-sweet.png',
+  'combo-twos': '/assets/items/combo-twos.png',
+  'combo-double': '/assets/items/combo-double.png',
+  'combo-lot': '/assets/items/combo-lot.png',
+  'combo-wheel': '/assets/items/combo-wheel.png',
+  'combo-crunch': '/assets/items/combo-crunch.png',
+  'combo-justme': '/assets/items/combo-justme.png',
+  bucket: '/assets/items/chicken-bucket.png',
+  wings: '/assets/items/wings.png',
+  nuggets: '/assets/items/nuggets.png',
+  dips: '/assets/items/dips.png',
+  slice: '/assets/items/slice.png',
+  lime: '/assets/items/lime-can.png',
+};
+
 const PHOTO_MAP = {
   burger: { src: '/assets/burger-double.jpg', variant: 'default' },
   cola: { src: '/assets/cola-can.jpg', variant: 'default' },
-  lime: { src: '/assets/cola-can.jpg', variant: 'lime' },
   pizza: { src: '/assets/pizza-hot.jpg', variant: 'default' },
   'white-pizza': { src: '/assets/pizza-hot.jpg', variant: 'white-pizza' },
   'burnt-pizza': { src: '/assets/pizza-hot.jpg', variant: 'burnt-pizza' },
-  slice: { src: '/assets/pizza-hot.jpg', variant: 'slice' },
   donut: { src: '/assets/choc-donuts.jpg', variant: 'default' },
 };
 
 export function FoodVisual({ model, alt = '', style, className = '', ...rest }) {
+  const directUrl = DIRECT_PNG_MAP[model];
   const photoSpec = PHOTO_MAP[model];
+
   const [url, setUrl] = useState(() => {
+    if (directUrl) return directUrl;
     if (photoSpec) {
       return cutoutCache.get(`${photoSpec.src}::${photoSpec.variant}`) || '';
     }
-    return '';
+    return '/assets/items/burger-double-clean.png';
   });
 
   useEffect(() => {
-    let active = true;
-    if (photoSpec) {
-      getTransparentCutout(photoSpec.src, photoSpec.variant).then((res) => {
-        if (active) setUrl(res);
-      });
-    } else {
-      // Render 3D thumbnail lazily off the critical frame
-      const id = setTimeout(() => {
-        if (!active) return;
-        const thumb = getFoodThumbnail(model);
-        if (active) setUrl(thumb);
-      }, 0);
-      return () => {
-        active = false;
-        clearTimeout(id);
-      };
+    if (directUrl) {
+      setUrl(directUrl);
+      return;
     }
+    if (!photoSpec) {
+      setUrl('/assets/items/burger-double-clean.png');
+      return;
+    }
+    let active = true;
+    getTransparentCutout(photoSpec.src, photoSpec.variant).then((res) => {
+      if (active) setUrl(res);
+    });
     return () => {
       active = false;
     };
-  }, [model]);
+  }, [model, directUrl]);
 
   if (!url) {
     return <div style={{ ...style, opacity: 0 }} className={className} />;

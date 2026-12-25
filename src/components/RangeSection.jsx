@@ -26,6 +26,14 @@ export default function RangeSection() {
     }, 180);
   };
 
+  const getDesktopGridStyle = (item) => {
+    if (item.layout === 'tall-left') return { gridRow: 'span 2' };
+    if (item.layout === 'tall-right') return { gridColumn: '4', gridRow: '1 / span 2' };
+    if (item.layout === 'wide-mid') return { gridColumn: 'span 2', flexDirection: 'row', alignItems: 'center', gap: 16 };
+    if (item.layout === 'wide-2') return { gridColumn: 'span 2', flexDirection: 'row', alignItems: 'center', gap: 14 };
+    return {};
+  };
+
   return (
     <section
       id="range"
@@ -35,10 +43,10 @@ export default function RangeSection() {
         backgroundColor: current.wallColor,
         transition: 'background-color 480ms ease',
         overflow: 'hidden',
-        padding: isMobile ? '72px 14px 28px' : '84px 36px 40px',
+        padding: isMobile ? '72px 14px 28px' : '84px 36px 36px',
         display: 'flex',
         flexDirection: 'column',
-        gap: isMobile ? 14 : 20,
+        gap: isMobile ? 14 : 18,
       }}
     >
       <div className="leaf-shadows" />
@@ -56,9 +64,18 @@ export default function RangeSection() {
           gap: 10,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 14 : 22, overflowX: 'auto', width: isMobile ? '100%' : 'auto' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: isMobile ? 12 : 20,
+            overflowX: 'auto',
+            width: isMobile ? '100%' : 'auto',
+          }}
+        >
           {CAT_KEYS.map((key) => {
             const active = key === cat;
+            const iconModel = RANGE_CATEGORIES[key].tabIcon;
             return (
               <button
                 key={key}
@@ -68,35 +85,49 @@ export default function RangeSection() {
                   background: 'transparent',
                   border: 'none',
                   cursor: 'pointer',
-                  fontSize: isMobile ? 22 : 'clamp(28px, 4vw, 48px)',
+                  fontSize: isMobile ? 22 : 'clamp(28px, 3.8vw, 46px)',
                   color: '#FDE8C8',
                   opacity: active ? 1 : 0.36,
                   whiteSpace: 'nowrap',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 10,
                   transition: 'all 200ms ease',
                 }}
               >
-                {key}
+                {active && (
+                  <FoodVisual
+                    model={iconModel}
+                    alt=""
+                    style={{ width: isMobile ? 34 : 54, height: isMobile ? 30 : 46, objectFit: 'contain' }}
+                  />
+                )}
+                <span>{key}</span>
               </button>
             );
           })}
         </div>
         {!isMobile && (
-          <p style={{ color: '#FDF7EC', fontSize: 14, fontWeight: 600 }}>
+          <p style={{ color: '#FDF7EC', fontSize: 13.5, fontWeight: 600, maxWidth: 230 }}>
             Six of each. Tap one and it goes on your order.
           </p>
         )}
       </div>
 
-      {/* Bento grid of 6 cards (matches 19-phone.jpg on mobile!) */}
+      {/* Bento grid of 6 cards matching 08/09/10 desktop & 19-phone mobile */}
       <div
         style={{
           position: 'relative',
           zIndex: 10,
           flex: 1,
           display: 'grid',
-          gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(3, minmax(220px, 1fr))',
+          gridTemplateColumns: isMobile
+            ? 'repeat(2, 1fr)'
+            : cat === 'Combos'
+            ? 'repeat(4, minmax(170px, 1fr))'
+            : '1.32fr 1fr 1fr 1.12fr',
           gridAutoRows: isMobile ? 'auto' : 'minmax(200px, 1fr)',
-          gap: isMobile ? 10 : 16,
+          gap: isMobile ? 10 : 14,
           transform: flipping ? 'rotateX(75deg) scale(0.96)' : 'rotateX(0deg) scale(1)',
           opacity: flipping ? 0.35 : 1,
           transition: 'transform 220ms ease, opacity 220ms ease',
@@ -105,13 +136,12 @@ export default function RangeSection() {
         {current.items.map((item, idx) => {
           const textColor = item.darkText ? '#2B130C' : '#FDF7EC';
           const isFullMobile = isMobile && (idx === 0 || idx === current.items.length - 1);
+          const isWideRowDesktop = !isMobile && (item.layout === 'wide-mid' || item.layout === 'wide-2');
           const gridStyle = isMobile
             ? isFullMobile
               ? { gridColumn: 'span 2', flexDirection: 'row', alignItems: 'center', gap: 12 }
               : {}
-            : item.large
-            ? { gridRow: 'span 2' }
-            : {};
+            : getDesktopGridStyle(item);
 
           return (
             <div
@@ -122,7 +152,7 @@ export default function RangeSection() {
                   name: item.name,
                   weight: item.weight,
                   price: item.price,
-                  packType: item.model === 'pizza' ? 'pizza' : 'bag',
+                  packType: item.model.includes('wheel') ? 'pizza' : 'bag',
                 })
               }
               className="btn-tactile"
@@ -130,7 +160,7 @@ export default function RangeSection() {
                 background: item.bg,
                 color: textColor,
                 borderRadius: isMobile ? 16 : 18,
-                padding: isMobile ? 14 : 20,
+                padding: isMobile ? 14 : 18,
                 cursor: 'pointer',
                 display: 'flex',
                 flexDirection: 'column',
@@ -141,44 +171,49 @@ export default function RangeSection() {
                 ...gridStyle,
               }}
             >
-              {isFullMobile ? (
+              {isFullMobile || isWideRowDesktop ? (
                 <>
-                  <div style={{ flex: 1 }}>
-                    <h3 className="font-display" style={{ fontSize: 22, lineHeight: 1.02 }}>
-                      {item.name}
-                    </h3>
-                    {item.desc && <p style={{ fontSize: 12, opacity: 0.85, marginTop: 4 }}>{item.desc}</p>}
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 12 }}>
-                      <span className="font-display" style={{ fontSize: 22 }}>
-                        ₹{item.price}
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
+                    <div>
+                      <h3 className="font-display" style={{ fontSize: isMobile ? 22 : 24, lineHeight: 1.02 }}>
+                        {item.name}
+                      </h3>
+                      {item.desc && (
+                        <p style={{ fontSize: 12, opacity: 0.85, marginTop: 6, maxWidth: 220 }}>{item.desc}</p>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 14 }}>
+                      <span className="font-display" style={{ fontSize: isMobile ? 22 : 22 }}>
+                        ₹{item.price.toLocaleString()}
                       </span>
-                      <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.7 }}>{item.weight} g</span>
+                      <span style={{ fontSize: 11.5, fontWeight: 700, opacity: 0.72 }}>{item.weight.toLocaleString()} g</span>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
                     <FoodVisual
-                      model={item.model === 'combo' ? 'burger' : item.model}
+                      model={item.model}
                       alt={item.name}
                       style={{
-                        width: 118,
-                        height: 108,
+                        width: isMobile ? 120 : item.layout === 'wide-2' ? 255 : 210,
+                        height: isMobile ? 104 : 175,
                         objectFit: 'contain',
-                        filter: 'drop-shadow(0 12px 14px rgba(0,0,0,0.22))',
+                        filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.22))',
                       }}
                     />
                     <span
                       style={{
-                        width: 32,
-                        height: 32,
+                        width: isMobile ? 32 : 36,
+                        height: isMobile ? 32 : 36,
                         borderRadius: 99,
                         background: item.darkText ? '#B71E14' : '#FDF7EC',
                         color: item.darkText ? '#FDF7EC' : '#2B130C',
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        flexShrink: 0,
                       }}
                     >
-                      <Plus size={16} strokeWidth={3} />
+                      <Plus size={17} strokeWidth={3} />
                     </span>
                   </div>
                 </>
@@ -186,11 +221,11 @@ export default function RangeSection() {
                 <>
                   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
                     <FoodVisual
-                      model={item.model === 'combo' ? 'burger' : item.model}
+                      model={item.model}
                       alt={item.name}
                       style={{
-                        width: isMobile ? 96 : item.large ? 220 : 140,
-                        height: isMobile ? 96 : item.large ? 220 : 140,
+                        width: isMobile ? 96 : item.layout?.startsWith('tall') ? 250 : 185,
+                        height: isMobile ? 96 : item.layout?.startsWith('tall') ? 250 : 135,
                         objectFit: 'contain',
                         filter: 'drop-shadow(0 14px 18px rgba(0,0,0,0.22))',
                       }}
@@ -200,12 +235,15 @@ export default function RangeSection() {
                   <div>
                     <h3
                       className="font-display"
-                      style={{ fontSize: isMobile ? 16.5 : item.large ? 30 : 20, lineHeight: 1.02 }}
+                      style={{
+                        fontSize: isMobile ? 16.5 : item.layout?.startsWith('tall') ? 28 : 19,
+                        lineHeight: 1.02,
+                      }}
                     >
                       {item.name}
                     </h3>
                     {!isMobile && item.desc && (
-                      <p style={{ fontSize: 12.5, opacity: 0.85, marginTop: 4, maxWidth: 260 }}>{item.desc}</p>
+                      <p style={{ fontSize: 12, opacity: 0.85, marginTop: 4, maxWidth: 260 }}>{item.desc}</p>
                     )}
 
                     <div
@@ -213,22 +251,25 @@ export default function RangeSection() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        marginTop: isMobile ? 8 : 12,
+                        marginTop: isMobile ? 8 : 10,
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                        <span className="font-display" style={{ fontSize: isMobile ? 16 : item.large ? 26 : 19 }}>
-                          ₹{item.price}
+                        <span
+                          className="font-display"
+                          style={{ fontSize: isMobile ? 16 : item.layout?.startsWith('tall') ? 26 : 18 }}
+                        >
+                          ₹{item.price.toLocaleString()}
                         </span>
                         {!isMobile && (
-                          <span style={{ fontSize: 12, fontWeight: 700, opacity: 0.7 }}>{item.weight} g</span>
+                          <span style={{ fontSize: 11.5, fontWeight: 700, opacity: 0.7 }}>{item.weight.toLocaleString()} g</span>
                         )}
                       </div>
 
                       <span
                         style={{
-                          width: isMobile ? 30 : 36,
-                          height: isMobile ? 30 : 36,
+                          width: isMobile ? 30 : 34,
+                          height: isMobile ? 30 : 34,
                           borderRadius: 99,
                           background: item.darkText ? '#B71E14' : '#FDF7EC',
                           color: item.darkText ? '#FDF7EC' : '#2B130C',
@@ -237,7 +278,7 @@ export default function RangeSection() {
                           justifyContent: 'center',
                         }}
                       >
-                        <Plus size={isMobile ? 15 : 18} strokeWidth={3} />
+                        <Plus size={isMobile ? 15 : 17} strokeWidth={3} />
                       </span>
                     </div>
                   </div>

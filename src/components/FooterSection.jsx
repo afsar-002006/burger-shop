@@ -6,15 +6,15 @@ import { useIsMobile } from '../utils/useIsMobile';
 
 const PLAYGROUND_FOODS = [
   { model: 'bucket', xPct: 12, size: 170, mSize: 95, rot: -6 },
-  { model: 'burger', xPct: 24, size: 185, mSize: 105, rot: 4 },
+  { model: 'burger-double-clean', xPct: 24, size: 185, mSize: 105, rot: 4 },
   { model: 'lime', xPct: 40, size: 115, mSize: 70, rot: -8 },
   { model: 'cola', xPct: 47, size: 115, mSize: 70, rot: 6 },
   { model: 'wings', xPct: 55, size: 145, mSize: 82, rot: 5 },
-  { model: 'fries', xPct: 63, size: 155, mSize: 90, rot: -5 },
-  { model: 'burger', xPct: 76, size: 160, mSize: 95, rot: -3 },
+  { model: 'fries-boat', xPct: 63, size: 155, mSize: 90, rot: -5 },
+  { model: 'burger-crunch', xPct: 76, size: 160, mSize: 95, rot: -3 },
   { model: 'donut', xPct: 29, size: 135, mSize: 80, rot: 12, topRest: 40 },
   { model: 'slice', xPct: 79, size: 135, mSize: 80, rot: -18, topRest: 70 },
-  { model: 'nuggets', xPct: 90, size: 135, mSize: 80, rot: 8 },
+  { model: 'burger-garden', xPct: 90, size: 140, mSize: 82, rot: 8 },
 ];
 
 export default function FooterSection() {

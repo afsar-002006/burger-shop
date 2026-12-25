@@ -68,7 +68,7 @@ export default function OrderSection() {
       <div className="leaf-shadows" />
       <div className="wall-vignette" />
 
-      {/* Kraft UNIQ BURGER Bag + Pizza Box */}
+      {/* Photorealistic Kraft UNIQ BURGER Bag + Pizza Box */}
       <div
         style={{
           position: 'relative',
@@ -77,133 +77,44 @@ export default function OrderSection() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'flex-end',
-          minHeight: isMobile ? 260 : 420,
-          paddingTop: isMobile ? 16 : 40,
-          transform: isMobile ? 'scale(0.82)' : 'none',
-          marginBottom: isMobile ? -24 : 0,
+          minHeight: isMobile ? 250 : 420,
+          paddingTop: isMobile ? 12 : 28,
         }}
       >
-        <div
-          style={{
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'center',
-            gap: 10,
-            marginBottom: -44,
-            zIndex: 1,
-            transform: isPacked ? 'translateY(80px) scale(0.6)' : 'translateY(0) scale(1)',
-            opacity: isPacked ? 0 : 1,
-            transition: 'all 420ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        >
-          <FoodVisual model="fries" alt="" style={{ width: 118, transform: 'rotate(-8deg)' }} />
-          <FoodVisual model="lime" alt="" style={{ width: 92, transform: 'rotate(7deg)' }} />
-        </div>
-
-        <div
-          style={{
-            position: 'relative',
-            width: 245,
-            height: isPacked ? 230 : 270,
-            background: 'linear-gradient(135deg, #DDB482 0%, #C7975E 100%)',
-            borderRadius: '6px 6px 10px 10px',
-            boxShadow: '0 22px 40px rgba(0,0,0,0.38)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 3,
-            transition: 'height 380ms cubic-bezier(0.22, 1, 0.36, 1)',
-            borderTop: isPacked ? '18px solid #B5854D' : '4px solid #E7C496',
-          }}
-        >
-          <div style={{ textAlign: 'center', color: '#D32316' }}>
-            <div className="font-display" style={{ fontSize: 48, lineHeight: 0.85 }}>
-              UNIQ
-            </div>
-            <div className="font-display" style={{ fontSize: 32, lineHeight: 1 }}>
-              BURGER
-            </div>
-            <div
+        {isPacked ? (
+          <div style={{ position: 'relative', width: isMobile ? 300 : 430, animation: 'packPop 380ms cubic-bezier(0.22, 1.3, 0.36, 1) both' }}>
+            <img
+              src="/assets/items/order-bag-packed.png"
+              alt="All packed order"
               style={{
-                margin: '6px auto 0',
-                width: 132,
-                height: 16,
-                borderRadius: '5px 5px 12px 12px',
-                background: '#D32316',
+                width: '100%',
+                height: 'auto',
+                display: 'block',
+                filter: 'drop-shadow(0 24px 32px rgba(25,4,0,0.45))',
               }}
             />
           </div>
-
-          {isPacked && (
-            <div
-              className="animate-stamp"
+        ) : (
+          <div style={{ position: 'relative', width: isMobile ? 245 : 320, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+            <img
+              src="/assets/items/order-bag-open.png"
+              alt="Uniq Burger paper bag"
               style={{
-                position: 'absolute',
-                top: -26,
-                width: 92,
-                height: 92,
-                borderRadius: '50%',
-                background: '#38120B',
-                color: '#FDF7EC',
-                border: '3px dashed #FDF7EC',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 10px 20px rgba(0,0,0,0.35)',
+                width: '100%',
+                height: 'auto',
+                display: 'block',
+                filter: 'drop-shadow(0 24px 32px rgba(25,4,0,0.45))',
               }}
-            >
-              <span style={{ fontSize: 8, fontWeight: 800, letterSpacing: '0.08em' }}>SEALED BY UNIQ</span>
-              <span className="font-display" style={{ fontSize: 28, lineHeight: 1 }}>
-                {orderNumber}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {!isPacked && (
-          <div style={{ position: 'absolute', right: isMobile ? '4%' : '14%', bottom: 26, zIndex: 4 }}>
-            <FoodVisual
-              model="cola"
-              alt=""
-              style={{ width: 92, filter: 'drop-shadow(0 16px 20px rgba(0,0,0,0.4))' }}
             />
+            <div style={{ position: 'absolute', right: isMobile ? -26 : -44, bottom: 0, width: isMobile ? 76 : 98, zIndex: 4 }}>
+              <FoodVisual
+                model="cola"
+                alt="Uniq Cola"
+                style={{ width: '100%', filter: 'drop-shadow(0 16px 20px rgba(0,0,0,0.42))' }}
+              />
+            </div>
           </div>
         )}
-
-        <div
-          style={{
-            marginTop: isPacked ? -14 : 6,
-            width: 310,
-            padding: '18px 16px 10px',
-            background: 'linear-gradient(to bottom, #E4C59B 0%, #CFA573 100%)',
-            borderRadius: 6,
-            boxShadow: '0 24px 44px rgba(0,0,0,0.44)',
-            textAlign: 'center',
-            transform: 'perspective(600px) rotateX(12deg)',
-            transition: 'all 380ms ease',
-            zIndex: 2,
-          }}
-        >
-          <div className="font-display" style={{ fontSize: 12.5, color: '#2B130C', letterSpacing: '0.06em' }}>
-            STILL TOO HOT TO TOUCH
-          </div>
-          <div
-            className="font-display"
-            style={{
-              marginTop: 8,
-              paddingTop: 6,
-              borderTop: '2px solid rgba(43,19,12,0.18)',
-              fontSize: 14,
-              color: '#CF1F14',
-              letterSpacing: '0.1em',
-            }}
-          >
-            UNIQ BURGER · UNIQ BURGER
-          </div>
-        </div>
       </div>
 
       {/* Serrated Paper Order Slip */}
@@ -284,9 +195,17 @@ export default function OrderSection() {
                 >
                   {packState === 'idle' ? (
                     <FoodVisual
-                      model={item.packType === 'pizza' ? 'pizza' : 'burger'}
+                      model={
+                        item.name.toLowerCase().includes('fries')
+                          ? 'fries-boat'
+                          : item.name.toLowerCase().includes('double') && item.weight > 900
+                          ? 'combo-double'
+                          : item.packType === 'pizza'
+                          ? 'pizza'
+                          : 'burger-double-clean'
+                      }
                       alt=""
-                      style={{ width: 34, height: 34, objectFit: 'contain' }}
+                      style={{ width: 38, height: 38, objectFit: 'contain' }}
                     />
                   ) : (
                     <span
@@ -515,6 +434,12 @@ export default function OrderSection() {
           {packState === 'packing' ? 'Packing your order...' : `Place order, ₹${totalPrice.toLocaleString()}`}
         </button>
       </form>
+      <style>{`
+        @keyframes packPop {
+          0% { transform: scale(0.92) translateY(18px); opacity: 0.3; }
+          100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+      `}</style>
     </section>
   );
 }

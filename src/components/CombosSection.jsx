@@ -18,19 +18,22 @@ const COMBO_LAYOUTS = {
     { model: 'lime', width: 'clamp(80px, 12vw, 170px)', x: '31%', y: '4%', z: 3, rot: 5 },
   ],
   'combo-crunch': [
-    { model: 'bucket', width: 'clamp(140px, 22vw, 310px)', x: '-20%', y: '4%', z: 3, rot: -3 },
-    { model: 'fries', width: 'clamp(115px, 17vw, 230px)', x: '2%', y: '0%', z: 1, rot: 2 },
+    { model: 'dips', width: 'clamp(62px, 8vw, 105px)', x: '-35%', y: '22%', z: 3, rot: 0 },
+    { model: 'bucket', width: 'clamp(140px, 22vw, 310px)', x: '-18%', y: '4%', z: 3, rot: -2 },
+    { model: 'fries', width: 'clamp(115px, 17vw, 230px)', x: '4%', y: '0%', z: 1, rot: 2 },
     { model: 'wings', width: 'clamp(110px, 16vw, 220px)', x: '-2%', y: '16%', z: 4, rot: 0 },
     { model: 'nuggets', width: 'clamp(110px, 16vw, 220px)', x: '15%', y: '14%', z: 4, rot: -4 },
-    { model: 'cola', width: 'clamp(80px, 12vw, 168px)', x: '30%', y: '4%', z: 2, rot: 3 },
+    { model: 'cola', width: 'clamp(80px, 12vw, 168px)', x: '31%', y: '4%', z: 2, rot: 3 },
   ],
   'combo-lot': [
-    { model: 'pizza', width: 'clamp(150px, 25vw, 340px)', x: '-17%', y: '-6%', z: 1, rot: -6 },
+    { model: 'white-pizza', width: 'clamp(150px, 25vw, 340px)', x: '-17%', y: '-6%', z: 1, rot: -6 },
     { model: 'burger', width: 'clamp(145px, 23vw, 310px)', x: '0%', y: '6%', z: 4, rot: 0 },
     { model: 'wings', width: 'clamp(95px, 14vw, 195px)', x: '-26%', y: '16%', z: 3, rot: -8 },
     { model: 'fries', width: 'clamp(100px, 15vw, 200px)', x: '17%', y: '2%', z: 2, rot: 4 },
+    { model: 'dips', width: 'clamp(56px, 7vw, 90px)', x: '10%', y: '22%', z: 5, rot: 0 },
+    { model: 'nuggets', width: 'clamp(95px, 14vw, 195px)', x: '22%', y: '16%', z: 4, rot: -4 },
     { model: 'cola', width: 'clamp(75px, 11vw, 155px)', x: '27%', y: '-2%', z: 1, rot: 3 },
-    { model: 'donut', width: 'clamp(105px, 16vw, 220px)', x: '31%', y: '14%', z: 4, rot: 6 },
+    { model: 'donut', width: 'clamp(105px, 16vw, 220px)', x: '33%', y: '14%', z: 5, rot: 6 },
   ],
 };
 
