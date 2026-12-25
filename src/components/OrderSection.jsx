@@ -3,14 +3,16 @@ import { Minus, Plus, Check } from 'lucide-react';
 import { FoodVisual } from '../utils/cutout';
 import { useOrder } from '../store/OrderContext';
 import { soundFX } from '../utils/sound';
+import { useIsMobile } from '../utils/useIsMobile';
 
 export default function OrderSection() {
   const { items, totalWeight, totalPrice, updateQty, clearOrder, addItem } = useOrder();
+  const isMobile = useIsMobile(860);
   const [mode, setMode] = useState('pickup');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
-  const [packState, setPackState] = useState('idle'); // 'idle' | 'packing' | 'packed'
+  const [packState, setPackState] = useState('idle');
   const [tickedCount, setTickedCount] = useState(0);
   const [orderNumber, setOrderNumber] = useState(264);
 
@@ -53,20 +55,20 @@ export default function OrderSection() {
       id="order"
       style={{
         position: 'relative',
-        minHeight: '100vh',
+        minHeight: '100svh',
         backgroundColor: '#CF1F14',
         overflow: 'hidden',
-        padding: '88px 36px 40px',
+        padding: isMobile ? '72px 14px 28px' : '88px 36px 40px',
         display: 'grid',
-        gridTemplateColumns: '1fr minmax(300px, 370px) minmax(270px, 340px)',
+        gridTemplateColumns: isMobile ? '1fr' : '1fr minmax(300px, 370px) minmax(270px, 340px)',
         alignItems: 'center',
-        gap: 28,
+        gap: isMobile ? 20 : 28,
       }}
     >
       <div className="leaf-shadows" />
       <div className="wall-vignette" />
 
-      {/* Left: Kraft UNIQ BURGER Bag + Pizza Box */}
+      {/* Kraft UNIQ BURGER Bag + Pizza Box */}
       <div
         style={{
           position: 'relative',
@@ -75,11 +77,12 @@ export default function OrderSection() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'flex-end',
-          minHeight: 420,
-          paddingTop: 40,
+          minHeight: isMobile ? 260 : 420,
+          paddingTop: isMobile ? 16 : 40,
+          transform: isMobile ? 'scale(0.82)' : 'none',
+          marginBottom: isMobile ? -24 : 0,
         }}
       >
-        {/* Food items peeking out before packing */}
         <div
           style={{
             position: 'relative',
@@ -98,7 +101,6 @@ export default function OrderSection() {
           <FoodVisual model="lime" alt="" style={{ width: 92, transform: 'rotate(7deg)' }} />
         </div>
 
-        {/* Kraft Paper Bag */}
         <div
           style={{
             position: 'relative',
@@ -134,7 +136,6 @@ export default function OrderSection() {
             />
           </div>
 
-          {/* Order Seal Stamp */}
           {isPacked && (
             <div
               className="animate-stamp"
@@ -162,9 +163,8 @@ export default function OrderSection() {
           )}
         </div>
 
-        {/* Side Cola Can when open */}
         {!isPacked && (
-          <div style={{ position: 'absolute', right: '14%', bottom: 26, zIndex: 4 }}>
+          <div style={{ position: 'absolute', right: isMobile ? '4%' : '14%', bottom: 26, zIndex: 4 }}>
             <FoodVisual
               model="cola"
               alt=""
@@ -173,12 +173,11 @@ export default function OrderSection() {
           </div>
         )}
 
-        {/* Pizza Box Underneath */}
         <div
           style={{
             marginTop: isPacked ? -14 : 6,
-            width: 340,
-            padding: '18px 20px 10px',
+            width: 310,
+            padding: '18px 16px 10px',
             background: 'linear-gradient(to bottom, #E4C59B 0%, #CFA573 100%)',
             borderRadius: 6,
             boxShadow: '0 24px 44px rgba(0,0,0,0.44)',
@@ -188,7 +187,7 @@ export default function OrderSection() {
             zIndex: 2,
           }}
         >
-          <div className="font-display" style={{ fontSize: 13, color: '#2B130C', letterSpacing: '0.06em' }}>
+          <div className="font-display" style={{ fontSize: 12.5, color: '#2B130C', letterSpacing: '0.06em' }}>
             STILL TOO HOT TO TOUCH
           </div>
           <div
@@ -197,7 +196,7 @@ export default function OrderSection() {
               marginTop: 8,
               paddingTop: 6,
               borderTop: '2px solid rgba(43,19,12,0.18)',
-              fontSize: 15,
+              fontSize: 14,
               color: '#CF1F14',
               letterSpacing: '0.1em',
             }}
@@ -207,7 +206,7 @@ export default function OrderSection() {
         </div>
       </div>
 
-      {/* Center: Serrated Paper Order Slip */}
+      {/* Serrated Paper Order Slip */}
       <div
         className="slip-serrated"
         style={{
@@ -215,9 +214,9 @@ export default function OrderSection() {
           zIndex: 10,
           background: '#FDF7EC',
           color: '#2B130C',
-          padding: '28px 24px 34px',
+          padding: isMobile ? '22px 18px 28px' : '28px 24px 34px',
           boxShadow: '0 24px 50px rgba(0,0,0,0.38)',
-          transform: 'rotate(-1deg)',
+          transform: isMobile ? 'none' : 'rotate(-1deg)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
@@ -406,7 +405,7 @@ export default function OrderSection() {
         )}
       </div>
 
-      {/* Right: Short checkout form */}
+      {/* Checkout form */}
       <form
         onSubmit={handlePlaceOrder}
         style={{
@@ -421,12 +420,16 @@ export default function OrderSection() {
           transition: 'opacity 300ms ease',
         }}
       >
-        <h2 className="font-display" style={{ fontSize: 'clamp(36px, 4.2vw, 54px)', lineHeight: 0.92 }}>
-          Where
-          <br />
-          does
-          <br />
-          it land?
+        <h2 className="font-display" style={{ fontSize: isMobile ? 34 : 'clamp(36px, 4.2vw, 54px)', lineHeight: 0.92 }}>
+          {isMobile ? 'Where does it land?' : (
+            <>
+              Where
+              <br />
+              does
+              <br />
+              it land?
+            </>
+          )}
         </h2>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 4 }}>

@@ -3,20 +3,21 @@ import { BURGER_LAYERS } from '../data/menuData';
 import { buildBurgerLayer } from '../three/foodModels';
 import { useOrder } from '../store/OrderContext';
 import { soundFX } from '../utils/sound';
+import { useIsMobile } from '../utils/useIsMobile';
 import ThreeCanvas from './ThreeCanvas';
 
 export default function BurgerLayersSection() {
-  const [count, setCount] = useState(6); // Starts at 6 layers (330 g) like screenshot, interactive up to 11
+  const [count, setCount] = useState(6);
   const { addItem } = useOrder();
+  const isMobile = useIsMobile(860);
   const sectionRef = useRef(null);
-  const stackRef = useRef(null);
   const layerMeshesRef = useRef([]);
 
   const activeLayer = BURGER_LAYERS[Math.max(0, count - 1)];
   const currentWeight = BURGER_LAYERS.slice(0, count).reduce((acc, l) => acc + l.weight, 0);
 
-  // Sync scroll position inside this tall section when user scrolls past it
   useEffect(() => {
+    if (isMobile) return;
     const onScroll = () => {
       const el = sectionRef.current;
       if (!el) return;
@@ -34,9 +35,8 @@ export default function BurgerLayersSection() {
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [isMobile]);
 
-  // Compute target Y for each layer
   useEffect(() => {
     let y = 0;
     layerMeshesRef.current.forEach((item, idx) => {
@@ -44,9 +44,7 @@ export default function BurgerLayersSection() {
       const h = item.mesh.userData.height || 0.2;
       item.targetY = idx < count ? y + h * 0.5 : 4.6 + idx * 0.35;
       item.visible = idx < count;
-      if (idx < count) {
-        y += h * 0.88;
-      }
+      if (idx < count) y += h * 0.88;
     });
   }, [count]);
 
@@ -56,20 +54,23 @@ export default function BurgerLayersSection() {
       ref={sectionRef}
       style={{
         position: 'relative',
-        height: '220vh',
+        height: isMobile ? 'auto' : '220vh',
+        minHeight: isMobile ? '100svh' : undefined,
         backgroundColor: '#E5B09B',
       }}
     >
       <div
         style={{
-          position: 'sticky',
+          position: isMobile ? 'relative' : 'sticky',
           top: 0,
-          height: '100vh',
+          height: isMobile ? 'auto' : '100vh',
+          minHeight: isMobile ? '100svh' : undefined,
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '84px 36px 36px',
+          padding: isMobile ? '72px 16px 24px' : '84px 36px 36px',
+          gap: isMobile ? 12 : 0,
         }}
       >
         <div className="leaf-shadows" />
@@ -80,13 +81,13 @@ export default function BurgerLayersSection() {
           className="font-display"
           style={{
             position: 'absolute',
-            top: 48,
+            top: isMobile ? 64 : 48,
             left: 0,
             right: 0,
             textAlign: 'center',
             pointerEvents: 'none',
             userSelect: 'none',
-            fontSize: 'clamp(96px, 21vw, 290px)',
+            fontSize: isMobile ? 'clamp(64px, 20vw, 110px)' : 'clamp(96px, 21vw, 290px)',
             lineHeight: 0.9,
             color: '#CF1E14',
           }}
@@ -94,26 +95,25 @@ export default function BurgerLayersSection() {
           {currentWeight} g
         </div>
 
-        {/* Center 3D Burger + Right Layer List */}
+        {/* Center 3D Burger + Layer Controls */}
         <div
           style={{
             position: 'relative',
             flex: 1,
             display: 'grid',
-            gridTemplateColumns: '1fr minmax(260px, 320px)',
+            gridTemplateColumns: isMobile ? '1fr' : '1fr minmax(260px, 320px)',
             alignItems: 'center',
-            gap: 24,
+            gap: isMobile ? 12 : 24,
             zIndex: 5,
           }}
         >
-          <div style={{ height: '65vh', minHeight: 340 }}>
+          <div style={{ height: isMobile ? 250 : '65vh', minHeight: isMobile ? 230 : 340 }}>
             <ThreeCanvas
               cameraPos={[0, 1.55, 4.7]}
               lookAt={[0, 0.95, 0]}
               fov={36}
               className="w-full h-full"
               onSetup={(ctx) => {
-                stackRef.current = ctx.rootGroup;
                 const created = BURGER_LAYERS.map((layer, idx) => {
                   const mesh = buildBurgerLayer(layer.key);
                   mesh.position.y = idx < count ? idx * 0.2 : 5;
@@ -143,8 +143,15 @@ export default function BurgerLayersSection() {
             />
           </div>
 
-          {/* Right layer selector (top-down order matching screenshot) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          {/* Right/Bottom layer selector */}
+          <div
+            style={{
+              display: isMobile ? 'grid' : 'flex',
+              gridTemplateColumns: isMobile ? '1fr 1fr' : undefined,
+              flexDirection: isMobile ? undefined : 'column',
+              gap: isMobile ? 6 : 3,
+            }}
+          >
             {[...BURGER_LAYERS]
               .map((l, origIdx) => ({ ...l, origIdx }))
               .reverse()
@@ -162,26 +169,35 @@ export default function BurgerLayersSection() {
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      padding: '6px 12px',
+                      padding: isMobile ? '6px 9px' : '6px 12px',
                       borderRadius: 6,
                       border: 'none',
                       cursor: 'pointer',
                       textAlign: 'left',
-                      background: isCurrent ? '#A71E12' : 'transparent',
-                      color: isCurrent ? '#FDF7EC' : isLanded ? '#2B130C' : 'rgba(43, 19, 12, 0.35)',
+                      background: isCurrent ? '#A71E12' : isMobile ? 'rgba(253,247,236,0.35)' : 'transparent',
+                      color: isCurrent ? '#FDF7EC' : isLanded ? '#2B130C' : 'rgba(43, 19, 12, 0.42)',
                       fontWeight: isCurrent ? 800 : 600,
-                      fontSize: 13.5,
-                      borderBottom: isCurrent ? 'none' : '1px solid rgba(43,19,12,0.12)',
+                      fontSize: isMobile ? 11.5 : 13.5,
+                      borderBottom: isCurrent || isMobile ? 'none' : '1px solid rgba(43,19,12,0.12)',
                       transition: 'all 180ms ease',
                     }}
                   >
-                    <span>{layer.name}</span>
-                    <span>{layer.weight} g</span>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginRight: 6 }}>
+                      {layer.name}
+                    </span>
+                    <span style={{ flexShrink: 0 }}>{layer.weight}g</span>
                   </button>
                 );
               })}
 
-            <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+            <div
+              style={{
+                display: 'flex',
+                gap: 8,
+                marginTop: isMobile ? 4 : 10,
+                gridColumn: isMobile ? 'span 2' : undefined,
+              }}
+            >
               <button
                 onClick={() => {
                   soundFX.playLand();
@@ -234,22 +250,30 @@ export default function BurgerLayersSection() {
             alignItems: 'flex-end',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: 16,
+            gap: 12,
           }}
         >
           <div>
             <h2
               className="font-display"
-              style={{ fontSize: 'clamp(30px, 4vw, 52px)', lineHeight: 0.94, color: '#8A150D' }}
+              style={{
+                fontSize: isMobile ? 28 : 'clamp(30px, 4vw, 52px)',
+                lineHeight: 0.94,
+                color: '#8A150D',
+              }}
             >
-              Eleven
-              <br />
-              layers.
-              <br />
-              One of
-              <br />a kind.
+              {isMobile ? 'Eleven layers. One of a kind.' : (
+                <>
+                  Eleven
+                  <br />
+                  layers.
+                  <br />
+                  One of
+                  <br />a kind.
+                </>
+              )}
             </h2>
-            <p style={{ marginTop: 10, fontSize: 14.5, fontWeight: 600, color: '#2B130C' }}>
+            <p style={{ marginTop: 6, fontSize: 13.5, fontWeight: 600, color: '#2B130C' }}>
               <strong>{activeLayer.name}.</strong> {activeLayer.note}
             </p>
           </div>
@@ -266,6 +290,7 @@ export default function BurgerLayersSection() {
             }
             className="btn-tactile"
             style={{
+              width: isMobile ? '100%' : 'auto',
               background: '#A71E12',
               color: '#FDF7EC',
               border: 'none',

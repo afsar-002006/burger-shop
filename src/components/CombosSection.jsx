@@ -4,32 +4,33 @@ import { COMBOS } from '../data/menuData';
 import { FoodVisual } from '../utils/cutout';
 import { useOrder } from '../store/OrderContext';
 import { soundFX } from '../utils/sound';
+import { useIsMobile } from '../utils/useIsMobile';
 
 const COMBO_LAYOUTS = {
   'combo-double': [
-    { model: 'burger', width: 'clamp(220px, 28vw, 390px)', x: '-14%', y: '4%', z: 3, rot: 0 },
-    { model: 'fries', width: 'clamp(160px, 19vw, 270px)', x: '16%', y: '10%', z: 2, rot: -4 },
-    { model: 'cola', width: 'clamp(110px, 12vw, 175px)', x: '32%', y: '4%', z: 3, rot: 3 },
+    { model: 'burger', width: 'clamp(165px, 28vw, 390px)', x: '-14%', y: '4%', z: 3, rot: 0 },
+    { model: 'fries', width: 'clamp(120px, 19vw, 270px)', x: '16%', y: '10%', z: 2, rot: -4 },
+    { model: 'cola', width: 'clamp(80px, 12vw, 175px)', x: '32%', y: '4%', z: 3, rot: 3 },
   ],
   'combo-wheel': [
-    { model: 'pizza', width: 'clamp(250px, 31vw, 430px)', x: '-12%', y: '2%', z: 2, rot: -8 },
-    { model: 'fries', width: 'clamp(150px, 17vw, 240px)', x: '17%', y: '12%', z: 3, rot: 4 },
-    { model: 'lime', width: 'clamp(110px, 12vw, 170px)', x: '31%', y: '4%', z: 3, rot: 5 },
+    { model: 'pizza', width: 'clamp(185px, 31vw, 430px)', x: '-12%', y: '2%', z: 2, rot: -8 },
+    { model: 'fries', width: 'clamp(115px, 17vw, 240px)', x: '17%', y: '12%', z: 3, rot: 4 },
+    { model: 'lime', width: 'clamp(80px, 12vw, 170px)', x: '31%', y: '4%', z: 3, rot: 5 },
   ],
   'combo-crunch': [
-    { model: 'bucket', width: 'clamp(180px, 22vw, 310px)', x: '-20%', y: '4%', z: 3, rot: -3 },
-    { model: 'fries', width: 'clamp(150px, 17vw, 230px)', x: '2%', y: '0%', z: 1, rot: 2 },
-    { model: 'wings', width: 'clamp(140px, 16vw, 220px)', x: '-2%', y: '16%', z: 4, rot: 0 },
-    { model: 'nuggets', width: 'clamp(140px, 16vw, 220px)', x: '15%', y: '14%', z: 4, rot: -4 },
-    { model: 'cola', width: 'clamp(110px, 12vw, 168px)', x: '30%', y: '4%', z: 2, rot: 3 },
+    { model: 'bucket', width: 'clamp(140px, 22vw, 310px)', x: '-20%', y: '4%', z: 3, rot: -3 },
+    { model: 'fries', width: 'clamp(115px, 17vw, 230px)', x: '2%', y: '0%', z: 1, rot: 2 },
+    { model: 'wings', width: 'clamp(110px, 16vw, 220px)', x: '-2%', y: '16%', z: 4, rot: 0 },
+    { model: 'nuggets', width: 'clamp(110px, 16vw, 220px)', x: '15%', y: '14%', z: 4, rot: -4 },
+    { model: 'cola', width: 'clamp(80px, 12vw, 168px)', x: '30%', y: '4%', z: 2, rot: 3 },
   ],
   'combo-lot': [
-    { model: 'pizza', width: 'clamp(210px, 25vw, 340px)', x: '-17%', y: '-6%', z: 1, rot: -6 },
-    { model: 'burger', width: 'clamp(190px, 23vw, 310px)', x: '0%', y: '6%', z: 4, rot: 0 },
-    { model: 'wings', width: 'clamp(130px, 14vw, 195px)', x: '-26%', y: '16%', z: 3, rot: -8 },
-    { model: 'fries', width: 'clamp(135px, 15vw, 200px)', x: '17%', y: '2%', z: 2, rot: 4 },
-    { model: 'cola', width: 'clamp(100px, 11vw, 155px)', x: '27%', y: '-2%', z: 1, rot: 3 },
-    { model: 'donut', width: 'clamp(140px, 16vw, 220px)', x: '31%', y: '14%', z: 4, rot: 6 },
+    { model: 'pizza', width: 'clamp(150px, 25vw, 340px)', x: '-17%', y: '-6%', z: 1, rot: -6 },
+    { model: 'burger', width: 'clamp(145px, 23vw, 310px)', x: '0%', y: '6%', z: 4, rot: 0 },
+    { model: 'wings', width: 'clamp(95px, 14vw, 195px)', x: '-26%', y: '16%', z: 3, rot: -8 },
+    { model: 'fries', width: 'clamp(100px, 15vw, 200px)', x: '17%', y: '2%', z: 2, rot: 4 },
+    { model: 'cola', width: 'clamp(75px, 11vw, 155px)', x: '27%', y: '-2%', z: 1, rot: 3 },
+    { model: 'donut', width: 'clamp(105px, 16vw, 220px)', x: '31%', y: '14%', z: 4, rot: 6 },
   ],
 };
 
@@ -38,6 +39,7 @@ export default function CombosSection() {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [animKey, setAnimKey] = useState(0);
   const { addItem } = useOrder();
+  const isMobile = useIsMobile(860);
   const combo = COMBOS[idx];
   const touchStartX = useRef(null);
 
@@ -54,6 +56,7 @@ export default function CombosSection() {
     <section
       id="combos"
       onMouseMove={(e) => {
+        if (isMobile) return;
         const nx = (e.clientX / window.innerWidth - 0.5) * 2;
         const ny = (e.clientY / window.innerHeight - 0.5) * 2;
         setTilt({ x: nx, y: ny });
@@ -69,14 +72,14 @@ export default function CombosSection() {
       }}
       style={{
         position: 'relative',
-        minHeight: '100vh',
+        minHeight: '100svh',
         backgroundColor: combo.wallColor,
         transition: 'background-color 420ms ease',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '84px 36px 36px',
+        padding: isMobile ? '72px 18px 22px' : '84px 36px 36px',
       }}
     >
       <div className="leaf-shadows" />
@@ -89,8 +92,9 @@ export default function CombosSection() {
           position: 'absolute',
           inset: 0,
           display: 'flex',
-          alignItems: 'center',
+          alignItems: isMobile ? 'flex-start' : 'center',
           justifyContent: 'center',
+          paddingTop: isMobile ? '15vh' : 0,
           pointerEvents: 'none',
           userSelect: 'none',
           overflow: 'hidden',
@@ -98,7 +102,7 @@ export default function CombosSection() {
       >
         <span
           style={{
-            fontSize: 'clamp(96px, 21vw, 310px)',
+            fontSize: isMobile ? 'clamp(64px, 21vw, 130px)' : 'clamp(96px, 21vw, 310px)',
             lineHeight: 0.88,
             color: combo.textColor,
             opacity: 0.92,
@@ -118,7 +122,7 @@ export default function CombosSection() {
         style={{
           position: 'relative',
           flex: 1,
-          minHeight: 380,
+          minHeight: isMobile ? 230 : 380,
           zIndex: 5,
           display: 'flex',
           alignItems: 'center',
@@ -130,11 +134,11 @@ export default function CombosSection() {
           style={{
             position: 'relative',
             width: 'min(960px, 92vw)',
-            height: 410,
+            height: isMobile ? 250 : 410,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            transform: `rotateY(${tilt.x * 4}deg) rotateX(${-tilt.y * 3}deg)`,
+            transform: isMobile ? 'none' : `rotateY(${tilt.x * 4}deg) rotateX(${-tilt.y * 3}deg)`,
             transition: 'transform 180ms ease-out',
           }}
         >
@@ -165,60 +169,32 @@ export default function CombosSection() {
       </div>
 
       {/* Bottom HUD */}
-      <div
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          display: 'grid',
-          gridTemplateColumns: '1fr auto 1fr',
-          alignItems: 'end',
-          gap: 20,
-        }}
-      >
-        <div style={{ color: '#FDF7EC' }}>
-          <div className="font-display" style={{ fontSize: 'clamp(34px, 4.2vw, 56px)', lineHeight: 0.95 }}>
-            {combo.weight.toLocaleString()} g
+      {isMobile ? (
+        <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ color: '#FDF7EC' }}>
+            <div className="font-display" style={{ fontSize: 38, lineHeight: 0.95 }}>
+              {combo.weight.toLocaleString()} g
+            </div>
+            <p style={{ marginTop: 6, fontSize: 13.5, fontWeight: 600, opacity: 0.95 }}>
+              <strong>{combo.name}.</strong> {combo.tagline}
+            </p>
           </div>
-          <p style={{ marginTop: 8, fontSize: 15, fontWeight: 600, maxWidth: 290, opacity: 0.95 }}>
-            <strong>{combo.name}.</strong> {combo.tagline}
-          </p>
-        </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, color: '#FDF7EC', paddingBottom: 8 }}>
-          <button
-            onClick={() => selectCombo(idx - 1)}
-            aria-label="Previous combo"
-            className="btn-tactile"
-            style={{
-              background: 'rgba(255,255,255,0.16)',
-              border: 'none',
-              color: '#FDF7EC',
-              width: 36,
-              height: 36,
-              borderRadius: 99,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
-          >
-            <ArrowLeft size={16} />
-          </button>
-
-          <div style={{ display: 'flex', gap: 18 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             {COMBOS.map((c, i) => (
               <button
                 key={c.id}
                 onClick={() => selectCombo(i)}
                 style={{
+                  flex: 1,
                   background: 'transparent',
                   border: 'none',
-                  borderBottom: i === idx ? '3px solid #FDF7EC' : '3px solid transparent',
+                  borderBottom: i === idx ? '3px solid #FDF7EC' : '3px solid rgba(255,255,255,0.2)',
                   color: '#FDF7EC',
                   opacity: i === idx ? 1 : 0.65,
                   fontWeight: 800,
-                  fontSize: 14,
-                  padding: '4px 2px',
+                  fontSize: 13,
+                  padding: '6px 2px',
                   cursor: 'pointer',
                 }}
               >
@@ -227,58 +203,153 @@ export default function CombosSection() {
             ))}
           </div>
 
-          <button
-            onClick={() => selectCombo(idx + 1)}
-            aria-label="Next combo"
-            className="btn-tactile"
-            style={{
-              background: 'rgba(255,255,255,0.16)',
-              border: 'none',
-              color: '#FDF7EC',
-              width: 36,
-              height: 36,
-              borderRadius: 99,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
-          >
-            <ArrowRight size={16} />
-          </button>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 18 }}>
-          <div className="font-display" style={{ fontSize: 'clamp(34px, 4vw, 52px)', color: '#FDF7EC' }}>
-            ₹{combo.price.toLocaleString()}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
+            <div className="font-display" style={{ fontSize: 34, color: '#FDF7EC' }}>
+              ₹{combo.price.toLocaleString()}
+            </div>
+            <button
+              onClick={() =>
+                addItem({
+                  id: combo.id,
+                  name: combo.name,
+                  weight: combo.weight,
+                  price: combo.price,
+                  packType: combo.id === 'combo-wheel' || combo.id === 'combo-lot' ? 'pizza' : 'bag',
+                })
+              }
+              className="btn-tactile"
+              style={{
+                background: '#FDF7EC',
+                color: '#2B130C',
+                border: 'none',
+                borderRadius: 14,
+                padding: '14px 24px',
+                fontSize: 15,
+                fontWeight: 800,
+                cursor: 'pointer',
+                boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
+              }}
+            >
+              Add to order
+            </button>
           </div>
-          <button
-            onClick={() =>
-              addItem({
-                id: combo.id,
-                name: combo.name,
-                weight: combo.weight,
-                price: combo.price,
-                packType: combo.id === 'combo-wheel' || combo.id === 'combo-lot' ? 'pizza' : 'bag',
-              })
-            }
-            className="btn-tactile"
-            style={{
-              background: '#FDF7EC',
-              color: '#2B130C',
-              border: 'none',
-              borderRadius: 14,
-              padding: '15px 26px',
-              fontSize: 15,
-              fontWeight: 800,
-              cursor: 'pointer',
-              boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
-            }}
-          >
-            Add to order
-          </button>
         </div>
-      </div>
+      ) : (
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 10,
+            display: 'grid',
+            gridTemplateColumns: '1fr auto 1fr',
+            alignItems: 'end',
+            gap: 20,
+          }}
+        >
+          <div style={{ color: '#FDF7EC' }}>
+            <div className="font-display" style={{ fontSize: 'clamp(34px, 4.2vw, 56px)', lineHeight: 0.95 }}>
+              {combo.weight.toLocaleString()} g
+            </div>
+            <p style={{ marginTop: 8, fontSize: 15, fontWeight: 600, maxWidth: 290, opacity: 0.95 }}>
+              <strong>{combo.name}.</strong> {combo.tagline}
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, color: '#FDF7EC', paddingBottom: 8 }}>
+            <button
+              onClick={() => selectCombo(idx - 1)}
+              aria-label="Previous combo"
+              className="btn-tactile"
+              style={{
+                background: 'rgba(255,255,255,0.16)',
+                border: 'none',
+                color: '#FDF7EC',
+                width: 36,
+                height: 36,
+                borderRadius: 99,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <ArrowLeft size={16} />
+            </button>
+
+            <div style={{ display: 'flex', gap: 18 }}>
+              {COMBOS.map((c, i) => (
+                <button
+                  key={c.id}
+                  onClick={() => selectCombo(i)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    borderBottom: i === idx ? '3px solid #FDF7EC' : '3px solid transparent',
+                    color: '#FDF7EC',
+                    opacity: i === idx ? 1 : 0.65,
+                    fontWeight: 800,
+                    fontSize: 14,
+                    padding: '4px 2px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {c.shortName}
+                </button>
+              ))}
+            </div>
+
+            <button
+              onClick={() => selectCombo(idx + 1)}
+              aria-label="Next combo"
+              className="btn-tactile"
+              style={{
+                background: 'rgba(255,255,255,0.16)',
+                border: 'none',
+                color: '#FDF7EC',
+                width: 36,
+                height: 36,
+                borderRadius: 99,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <ArrowRight size={16} />
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 18 }}>
+            <div className="font-display" style={{ fontSize: 'clamp(34px, 4vw, 52px)', color: '#FDF7EC' }}>
+              ₹{combo.price.toLocaleString()}
+            </div>
+            <button
+              onClick={() =>
+                addItem({
+                  id: combo.id,
+                  name: combo.name,
+                  weight: combo.weight,
+                  price: combo.price,
+                  packType: combo.id === 'combo-wheel' || combo.id === 'combo-lot' ? 'pizza' : 'bag',
+                })
+              }
+              className="btn-tactile"
+              style={{
+                background: '#FDF7EC',
+                color: '#2B130C',
+                border: 'none',
+                borderRadius: 14,
+                padding: '15px 26px',
+                fontSize: 15,
+                fontWeight: 800,
+                cursor: 'pointer',
+                boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
+              }}
+            >
+              Add to order
+            </button>
+          </div>
+        </div>
+      )}
 
       <style>{`
         @keyframes comboLand {

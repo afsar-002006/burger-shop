@@ -2,33 +2,35 @@ import React, { useRef, useEffect } from 'react';
 import { FoodVisual } from '../utils/cutout';
 import { useOrder } from '../store/OrderContext';
 import { soundFX } from '../utils/sound';
+import { useIsMobile } from '../utils/useIsMobile';
 
 const PLAYGROUND_FOODS = [
-  { model: 'bucket', xPct: 12, size: 170, rot: -6 },
-  { model: 'burger', xPct: 24, size: 185, rot: 4 },
-  { model: 'lime', xPct: 40, size: 115, rot: -8 },
-  { model: 'cola', xPct: 47, size: 115, rot: 6 },
-  { model: 'wings', xPct: 55, size: 145, rot: 5 },
-  { model: 'fries', xPct: 63, size: 155, rot: -5 },
-  { model: 'burger', xPct: 76, size: 160, rot: -3 },
-  { model: 'donut', xPct: 29, size: 135, rot: 12, topRest: 40 },
-  { model: 'slice', xPct: 79, size: 135, rot: -18, topRest: 70 },
-  { model: 'nuggets', xPct: 90, size: 135, rot: 8 },
+  { model: 'bucket', xPct: 12, size: 170, mSize: 95, rot: -6 },
+  { model: 'burger', xPct: 24, size: 185, mSize: 105, rot: 4 },
+  { model: 'lime', xPct: 40, size: 115, mSize: 70, rot: -8 },
+  { model: 'cola', xPct: 47, size: 115, mSize: 70, rot: 6 },
+  { model: 'wings', xPct: 55, size: 145, mSize: 82, rot: 5 },
+  { model: 'fries', xPct: 63, size: 155, mSize: 90, rot: -5 },
+  { model: 'burger', xPct: 76, size: 160, mSize: 95, rot: -3 },
+  { model: 'donut', xPct: 29, size: 135, mSize: 80, rot: 12, topRest: 40 },
+  { model: 'slice', xPct: 79, size: 135, mSize: 80, rot: -18, topRest: 70 },
+  { model: 'nuggets', xPct: 90, size: 135, mSize: 80, rot: 8 },
 ];
 
 export default function FooterSection() {
   const { scrollToSection } = useOrder();
+  const isMobile = useIsMobile(860);
   const stageRef = useRef(null);
   const itemElsRef = useRef([]);
   const stateRef = useRef(
     PLAYGROUND_FOODS.map((f) => ({
-      y: f.topRest || 240,
+      y: f.topRest || 220,
       vy: 0,
       vx: 0,
       dx: 0,
       rot: f.rot,
       vr: 0,
-      restY: f.topRest || 240,
+      restY: f.topRest || 220,
     }))
   );
 
@@ -37,9 +39,12 @@ export default function FooterSection() {
     if (!stage) return;
 
     let visible = false;
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-    }, { threshold: 0.05 });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
     io.observe(stage);
 
     let rafId = 0;
@@ -54,10 +59,9 @@ export default function FooterSection() {
       const dt = Math.min((now - last) / 1000, 0.04);
       last = now;
 
-      let moving = false;
       stateRef.current.forEach((s, idx) => {
-        if (Math.abs(s.vy) > 1 || Math.abs(s.vx) > 1 || s.y < s.restY - 0.5 || Math.abs(s.dx) > 0.5) {
-          moving = true;
+        const rest = isMobile ? (PLAYGROUND_FOODS[idx].topRest ? 25 : 150) : s.restY;
+        if (Math.abs(s.vy) > 1 || Math.abs(s.vx) > 1 || s.y < rest - 0.5 || Math.abs(s.dx) > 0.5) {
           s.vy += 980 * dt;
           s.y += s.vy * dt;
           s.dx += s.vx * dt;
@@ -66,8 +70,8 @@ export default function FooterSection() {
           s.vr *= 0.95;
           s.dx *= 0.97;
 
-          if (s.y >= s.restY) {
-            s.y = s.restY;
+          if (s.y >= rest) {
+            s.y = rest;
             if (Math.abs(s.vy) > 55) {
               s.vy = -s.vy * 0.42;
             } else {
@@ -81,7 +85,6 @@ export default function FooterSection() {
           }
         }
       });
-      void moving;
     };
 
     rafId = requestAnimationFrame(tick);
@@ -89,7 +92,7 @@ export default function FooterSection() {
       cancelAnimationFrame(rafId);
       io.disconnect();
     };
-  }, []);
+  }, [isMobile]);
 
   const knockAll = () => {
     soundFX.playLand();
@@ -115,24 +118,23 @@ export default function FooterSection() {
       onClick={knockAll}
       style={{
         position: 'relative',
-        minHeight: '88vh',
+        minHeight: isMobile ? '70svh' : '88vh',
         backgroundColor: '#E5C690',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '48px 36px 28px',
+        padding: isMobile ? '36px 16px 24px' : '48px 36px 28px',
         cursor: 'pointer',
       }}
     >
       <div className="leaf-shadows" />
 
-      {/* Huge UNIQ 3D-style letters behind physics food */}
       <div
         className="font-display"
         style={{
           position: 'absolute',
-          inset: '8% 0 18%',
+          inset: isMobile ? '6% 0 36%' : '8% 0 18%',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -142,10 +144,12 @@ export default function FooterSection() {
       >
         <span
           style={{
-            fontSize: 'clamp(130px, 28vw, 410px)',
+            fontSize: isMobile ? 'clamp(94px, 28vw, 170px)' : 'clamp(130px, 28vw, 410px)',
             lineHeight: 0.85,
             color: '#CF1E14',
-            textShadow: '0 20px 0 #9D130B, 0 34px 48px rgba(43,19,12,0.32)',
+            textShadow: isMobile
+              ? '0 10px 0 #9D130B, 0 20px 30px rgba(43,19,12,0.32)'
+              : '0 20px 0 #9D130B, 0 34px 48px rgba(43,19,12,0.32)',
           }}
         >
           UNIQ
@@ -153,35 +157,39 @@ export default function FooterSection() {
       </div>
 
       {/* Interactive Food Playground */}
-      <div ref={stageRef} style={{ position: 'relative', flex: 1, minHeight: 410, zIndex: 5 }}>
-        {PLAYGROUND_FOODS.map((f, idx) => (
-          <div
-            key={idx}
-            ref={(el) => (itemElsRef.current[idx] = el)}
-            onMouseEnter={(e) => knockOne(idx, e)}
-            onClick={(e) => knockOne(idx, e)}
-            style={{
-              position: 'absolute',
-              left: `${f.xPct}%`,
-              top: 0,
-              width: f.size,
-              marginLeft: -f.size / 2,
-              transform: `translate3d(0px, ${f.topRest || 240}px, 0) rotate(${f.rot}deg)`,
-              willChange: 'transform',
-              cursor: 'grab',
-            }}
-          >
-            <FoodVisual
-              model={f.model}
-              alt=""
+      <div ref={stageRef} style={{ position: 'relative', flex: 1, minHeight: isMobile ? 250 : 410, zIndex: 5 }}>
+        {PLAYGROUND_FOODS.map((f, idx) => {
+          const w = isMobile ? f.mSize : f.size;
+          const rest = isMobile ? (f.topRest ? 25 : 150) : f.topRest || 220;
+          return (
+            <div
+              key={idx}
+              ref={(el) => (itemElsRef.current[idx] = el)}
+              onMouseEnter={(e) => knockOne(idx, e)}
+              onClick={(e) => knockOne(idx, e)}
               style={{
-                width: '100%',
-                height: 'auto',
-                filter: 'drop-shadow(0 18px 20px rgba(43,19,12,0.38))',
+                position: 'absolute',
+                left: `${f.xPct}%`,
+                top: 0,
+                width: w,
+                marginLeft: -w / 2,
+                transform: `translate3d(0px, ${rest}px, 0) rotate(${f.rot}deg)`,
+                willChange: 'transform',
+                cursor: 'grab',
               }}
-            />
-          </div>
-        ))}
+            >
+              <FoodVisual
+                model={f.model}
+                alt=""
+                style={{
+                  width: '100%',
+                  height: 'auto',
+                  filter: 'drop-shadow(0 18px 20px rgba(43,19,12,0.38))',
+                }}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {/* Quiet bottom links bar */}
@@ -191,21 +199,21 @@ export default function FooterSection() {
           position: 'relative',
           zIndex: 10,
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(180px, 1fr))',
           alignItems: 'center',
-          gap: 20,
+          gap: isMobile ? 14 : 20,
           color: '#2B130C',
           borderTop: '1px solid rgba(43,19,12,0.12)',
-          paddingTop: 20,
+          paddingTop: 18,
           cursor: 'default',
         }}
       >
         <div>
           <p style={{ fontWeight: 800, fontSize: 15 }}>Go on, knock it about.</p>
-          <p style={{ fontSize: 14, fontWeight: 600, opacity: 0.85 }}>Tap or hover the food, then order some.</p>
+          <p style={{ fontSize: 13.5, fontWeight: 600, opacity: 0.85 }}>Tap or hover the food, then order some.</p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: '6px 24px', fontSize: 13.5, fontWeight: 700 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: '6px 18px', fontSize: 13.5, fontWeight: 700 }}>
           {[
             ['Combos', 'combos'],
             ['Range', 'range'],
@@ -239,11 +247,12 @@ export default function FooterSection() {
           <div style={{ fontWeight: 600, opacity: 0.85 }}>11 in the morning to 2 at night</div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', justifyContent: isMobile ? 'stretch' : 'flex-end' }}>
           <button
             onClick={() => scrollToSection('order')}
             className="btn-tactile"
             style={{
+              width: isMobile ? '100%' : 'auto',
               background: '#CF1E14',
               color: '#FDF7EC',
               border: 'none',

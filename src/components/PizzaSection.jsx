@@ -2,19 +2,21 @@ import React, { useState, useRef } from 'react';
 import { PIZZAS } from '../data/menuData';
 import { FoodVisual } from '../utils/cutout';
 import { useOrder } from '../store/OrderContext';
+import { useIsMobile } from '../utils/useIsMobile';
 
 export default function PizzaSection() {
   const [pizzaIdx, setPizzaIdx] = useState(0);
   const [cheeseCm, setCheeseCm] = useState(34);
   const [angle, setAngle] = useState(0);
   const { addItem } = useOrder();
+  const isMobile = useIsMobile(860);
   const dragRef = useRef({ down: false, startAngle: 0, startPointerAngle: 0 });
 
   const pizza = PIZZAS[pizzaIdx];
   const modelKey =
     pizza.variant === 'white' ? 'white-pizza' : pizza.variant === 'burnt' ? 'burnt-pizza' : 'pizza';
 
-  const pullPx = (cheeseCm / 60) * 115;
+  const pullPx = (cheeseCm / 60) * (isMobile ? 75 : 115);
 
   const getPointerAngle = (e, rect) => {
     const cx = rect.left + rect.width / 2;
@@ -28,18 +30,18 @@ export default function PizzaSection() {
       className="green-tiles"
       style={{
         position: 'relative',
-        minHeight: '100vh',
+        minHeight: '100svh',
         overflow: 'hidden',
-        padding: '84px 36px 36px',
+        padding: isMobile ? '72px 16px 24px' : '84px 36px 36px',
         display: 'grid',
-        gridTemplateColumns: 'minmax(240px, 310px) 1fr minmax(200px, 260px)',
+        gridTemplateColumns: isMobile ? '1fr' : 'minmax(240px, 310px) 1fr minmax(200px, 260px)',
         alignItems: 'stretch',
-        gap: 20,
+        gap: isMobile ? 14 : 20,
       }}
     >
       <div className="leaf-shadows" />
 
-      {/* Left info & topping switcher */}
+      {/* Header & Topping info */}
       <div
         style={{
           position: 'relative',
@@ -51,64 +53,66 @@ export default function PizzaSection() {
         }}
       >
         <div>
-          <h2 className="font-display" style={{ fontSize: 'clamp(42px, 5.2vw, 72px)', lineHeight: 0.92 }}>
+          <h2 className="font-display" style={{ fontSize: isMobile ? 38 : 'clamp(42px, 5.2vw, 72px)', lineHeight: 0.92 }}>
             {pizza.name}
           </h2>
-          <p style={{ marginTop: 12, fontSize: 15, fontWeight: 600, lineHeight: 1.45, maxWidth: 260 }}>
+          <p style={{ marginTop: 8, fontSize: isMobile ? 13.5 : 15, fontWeight: 600, lineHeight: 1.4, maxWidth: 320 }}>
             {pizza.desc}
           </p>
         </div>
 
-        <div>
-          <div style={{ marginBottom: 14 }}>
-            <label
-              htmlFor="cheese-pull-slider"
-              style={{ display: 'block', fontSize: 12, fontWeight: 800, marginBottom: 6, opacity: 0.9 }}
-            >
-              PULL SLICE / STRETCH CHEESE
-            </label>
-            <input
-              id="cheese-pull-slider"
-              type="range"
-              min={0}
-              max={60}
-              value={cheeseCm}
-              onChange={(e) => setCheeseCm(Number(e.target.value))}
-              style={{ width: '100%', accentColor: '#FDE8C8', cursor: 'pointer' }}
-            />
-          </div>
+        {!isMobile && (
+          <div>
+            <div style={{ marginBottom: 14 }}>
+              <label
+                htmlFor="cheese-pull-slider"
+                style={{ display: 'block', fontSize: 12, fontWeight: 800, marginBottom: 6, opacity: 0.9 }}
+              >
+                PULL SLICE / STRETCH CHEESE
+              </label>
+              <input
+                id="cheese-pull-slider"
+                type="range"
+                min={0}
+                max={60}
+                value={cheeseCm}
+                onChange={(e) => setCheeseCm(Number(e.target.value))}
+                style={{ width: '100%', accentColor: '#FDE8C8', cursor: 'pointer' }}
+              />
+            </div>
 
-          <div style={{ display: 'flex', gap: 10 }}>
-            {PIZZAS.map((p, i) => {
-              const active = i === pizzaIdx;
-              const thumbKey =
-                p.variant === 'white' ? 'white-pizza' : p.variant === 'burnt' ? 'burnt-pizza' : 'pizza';
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => setPizzaIdx(i)}
-                  className="btn-tactile"
-                  style={{
-                    flex: 1,
-                    background: active ? '#FDF7EC' : 'rgba(253,247,236,0.2)',
-                    color: active ? '#2B130C' : '#FDF7EC',
-                    border: active ? '2px solid #FDF7EC' : '2px solid rgba(253,247,236,0.35)',
-                    borderRadius: 12,
-                    padding: '8px 6px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
-                >
-                  <FoodVisual model={thumbKey} alt={p.name} style={{ width: 52, height: 52, objectFit: 'contain' }} />
-                  <span style={{ fontSize: 11, fontWeight: 800 }}>{p.name}</span>
-                </button>
-              );
-            })}
+            <div style={{ display: 'flex', gap: 10 }}>
+              {PIZZAS.map((p, i) => {
+                const active = i === pizzaIdx;
+                const thumbKey =
+                  p.variant === 'white' ? 'white-pizza' : p.variant === 'burnt' ? 'burnt-pizza' : 'pizza';
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => setPizzaIdx(i)}
+                    className="btn-tactile"
+                    style={{
+                      flex: 1,
+                      background: active ? '#FDF7EC' : 'rgba(253,247,236,0.2)',
+                      color: active ? '#2B130C' : '#FDF7EC',
+                      border: active ? '2px solid #FDF7EC' : '2px solid rgba(253,247,236,0.35)',
+                      borderRadius: 12,
+                      padding: '8px 6px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}
+                  >
+                    <FoodVisual model={thumbKey} alt={p.name} style={{ width: 52, height: 52, objectFit: 'contain' }} />
+                    <span style={{ fontSize: 11, fontWeight: 800 }}>{p.name}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Center: Interactive Photorealistic Pizza with Stretchy Cheese Slice */}
@@ -119,7 +123,7 @@ export default function PizzaSection() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          minHeight: 420,
+          minHeight: isMobile ? 270 : 420,
           userSelect: 'none',
         }}
       >
@@ -144,25 +148,24 @@ export default function PizzaSection() {
           }}
           style={{
             position: 'relative',
-            width: 'min(520px, 78vw)',
+            width: isMobile ? 'min(290px, 76vw)' : 'min(520px, 78vw)',
             aspectRatio: '1 / 1',
             cursor: 'grab',
             transform: `rotate(${angle}deg)`,
             transition: dragRef.current.down ? 'none' : 'transform 120ms ease-out',
+            touchAction: 'none',
           }}
         >
-          {/* Steel pan base visible under pulled slice */}
           <div
             style={{
               position: 'absolute',
               inset: '7%',
               borderRadius: '50%',
               background: 'radial-gradient(circle, #8b949e 0%, #c8cfd8 65%, #8f96a0 100%)',
-              boxShadow: '0 26px 46px rgba(0,0,0,0.45)',
+              boxShadow: '0 22px 40px rgba(0,0,0,0.42)',
             }}
           />
 
-          {/* Main pizza minus one wedge */}
           <div
             style={{
               position: 'absolute',
@@ -185,7 +188,6 @@ export default function PizzaSection() {
             />
           </div>
 
-          {/* Stretchy melted mozzarella cheese strands */}
           {cheeseCm > 2 && (
             <svg
               viewBox="0 0 500 500"
@@ -220,7 +222,6 @@ export default function PizzaSection() {
             </svg>
           )}
 
-          {/* Pulled out slice */}
           <div
             style={{
               position: 'absolute',
@@ -245,7 +246,7 @@ export default function PizzaSection() {
         </div>
       </div>
 
-      {/* Right cheese stretch ruler & Add button */}
+      {/* Mobile controls & Right cheese stretch readout */}
       <div
         style={{
           position: 'relative',
@@ -253,51 +254,105 @@ export default function PizzaSection() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-end',
-          alignItems: 'flex-end',
+          alignItems: isMobile ? 'stretch' : 'flex-end',
           color: '#FDF7EC',
-          paddingRight: 22,
+          paddingRight: isMobile ? 0 : 22,
+          gap: isMobile ? 12 : 0,
         }}
       >
-        <div
-          style={{
-            position: 'absolute',
-            right: 0,
-            top: 24,
-            bottom: 80,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            pointerEvents: 'none',
-          }}
-        >
-          {Array.from({ length: 24 }).map((_, i) => (
-            <span
-              key={i}
+        {isMobile && (
+          <>
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 800, marginBottom: 4 }}>
+                <span>PULL SLICE / CHEESE</span>
+                <span>{cheeseCm} cm</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={60}
+                value={cheeseCm}
+                onChange={(e) => setCheeseCm(Number(e.target.value))}
+                style={{ width: '100%', accentColor: '#FDE8C8', cursor: 'pointer' }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: 8 }}>
+              {PIZZAS.map((p, i) => {
+                const active = i === pizzaIdx;
+                const thumbKey =
+                  p.variant === 'white' ? 'white-pizza' : p.variant === 'burnt' ? 'burnt-pizza' : 'pizza';
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => setPizzaIdx(i)}
+                    style={{
+                      flex: 1,
+                      background: active ? '#FDF7EC' : 'rgba(253,247,236,0.2)',
+                      color: active ? '#2B130C' : '#FDF7EC',
+                      border: 'none',
+                      borderRadius: 10,
+                      padding: '6px 4px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 2,
+                    }}
+                  >
+                    <FoodVisual model={thumbKey} alt={p.name} style={{ width: 38, height: 38, objectFit: 'contain' }} />
+                    <span style={{ fontSize: 10.5, fontWeight: 800 }}>{p.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {!isMobile && (
+          <>
+            <div
               style={{
-                width: i % 4 === 0 ? 18 : 10,
-                height: 2,
-                background: 'rgba(253,247,236,0.75)',
-                display: 'block',
-                marginLeft: 'auto',
+                position: 'absolute',
+                right: 0,
+                top: 24,
+                bottom: 80,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                pointerEvents: 'none',
               }}
-            />
-          ))}
-        </div>
+            >
+              {Array.from({ length: 24 }).map((_, i) => (
+                <span
+                  key={i}
+                  style={{
+                    width: i % 4 === 0 ? 18 : 10,
+                    height: 2,
+                    background: 'rgba(253,247,236,0.75)',
+                    display: 'block',
+                    marginLeft: 'auto',
+                  }}
+                />
+              ))}
+            </div>
 
-        <div style={{ textAlign: 'right', marginBottom: 24 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 6 }}>
-            <span className="font-display" style={{ fontSize: 'clamp(48px, 6vw, 80px)', lineHeight: 0.9 }}>
-              {cheeseCm}
-            </span>
-            <span className="font-display" style={{ fontSize: 22 }}>
-              cm
-            </span>
-          </div>
-          <p style={{ fontSize: 13.5, fontWeight: 700, opacity: 0.92 }}>of cheese, and counting</p>
-        </div>
+            <div style={{ textAlign: 'right', marginBottom: 24 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 6 }}>
+                <span className="font-display" style={{ fontSize: 'clamp(48px, 6vw, 80px)', lineHeight: 0.9 }}>
+                  {cheeseCm}
+                </span>
+                <span className="font-display" style={{ fontSize: 22 }}>
+                  cm
+                </span>
+              </div>
+              <p style={{ fontSize: 13.5, fontWeight: 700, opacity: 0.92 }}>of cheese, and counting</p>
+            </div>
+          </>
+        )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <span className="font-display" style={{ fontSize: 'clamp(30px, 3.6vw, 44px)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: isMobile ? 'space-between' : 'flex-end', gap: 16 }}>
+          <span className="font-display" style={{ fontSize: isMobile ? 32 : 'clamp(30px, 3.6vw, 44px)' }}>
             ₹{pizza.price}
           </span>
           <button
@@ -316,7 +371,7 @@ export default function PizzaSection() {
               color: '#2B130C',
               border: 'none',
               borderRadius: 14,
-              padding: '15px 22px',
+              padding: isMobile ? '13px 20px' : '15px 22px',
               fontSize: 15,
               fontWeight: 800,
               cursor: 'pointer',

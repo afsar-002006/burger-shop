@@ -1,6 +1,7 @@
-import React from 'react';
-import { Volume2, VolumeX, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { Volume2, VolumeX, Clock, ChevronDown, X } from 'lucide-react';
 import { useOrder } from '../store/OrderContext';
+import { useIsMobile } from '../utils/useIsMobile';
 
 const NAV_LINKS = [
   { id: 'burger-layers', label: 'Burger' },
@@ -14,6 +15,13 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const { totalWeight, muted, toggleMute, activeSection, scrollToSection, toast } = useOrder();
+  const isMobile = useIsMobile(860);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleNav = (id) => {
+    setMenuOpen(false);
+    scrollToSection(id);
+  };
 
   return (
     <header
@@ -23,7 +31,7 @@ export default function Navbar() {
         left: 0,
         right: 0,
         zIndex: 60,
-        padding: '0 24px',
+        padding: isMobile ? '0 12px' : '0 24px',
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'space-between',
@@ -32,39 +40,40 @@ export default function Navbar() {
     >
       {/* Left stacked logo */}
       <button
-        onClick={() => scrollToSection('combos')}
+        onClick={() => handleNav('combos')}
         aria-label="Uniq Burger Home"
         style={{
           pointerEvents: 'auto',
           background: 'transparent',
           border: 'none',
           cursor: 'pointer',
-          paddingTop: 14,
+          paddingTop: isMobile ? 10 : 14,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           color: '#FDF7EC',
           textShadow: '0 2px 10px rgba(0,0,0,0.28)',
+          flexShrink: 0,
         }}
       >
-        <span className="font-display" style={{ fontSize: 22, lineHeight: 0.85 }}>
+        <span className="font-display" style={{ fontSize: isMobile ? 18 : 22, lineHeight: 0.85 }}>
           UNIQ
         </span>
-        <span className="font-display" style={{ fontSize: 15, lineHeight: 1.05 }}>
+        <span className="font-display" style={{ fontSize: isMobile ? 12.5 : 15, lineHeight: 1.05 }}>
           BURGER
         </span>
         <span
           style={{
             marginTop: 2,
-            width: 68,
-            height: 8,
+            width: isMobile ? 54 : 68,
+            height: isMobile ? 6 : 8,
             borderRadius: '3px 3px 6px 6px',
             background: '#FDF7EC',
           }}
         />
       </button>
 
-      {/* Center hanging kitchen order tickets */}
+      {/* Center / Right hanging kitchen order tickets */}
       <nav
         aria-label="Main sections"
         style={{
@@ -72,35 +81,58 @@ export default function Navbar() {
           display: 'flex',
           alignItems: 'flex-start',
           gap: 3,
-          flexWrap: 'wrap',
-          justifyContent: 'center',
+          justifyContent: 'flex-end',
         }}
       >
-        {NAV_LINKS.map((link) => {
-          const isActive = activeSection === link.id;
-          return (
-            <button
-              key={link.id}
-              onClick={() => scrollToSection(link.id)}
-              className="ticket-edge"
-              style={{
-                '--ticket-bg': isActive ? '#CF1F14' : '#FDF7EC',
-                background: isActive ? '#CF1F14' : '#FDF7EC',
-                color: isActive ? '#FDF7EC' : '#2B130C',
-                border: 'none',
-                padding: '13px 16px 12px',
-                fontSize: 13,
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.18)',
-                transition: 'transform 160ms ease, background-color 160ms ease',
-                transform: isActive ? 'translateY(3px)' : 'translateY(0)',
-              }}
-            >
-              {link.label}
-            </button>
-          );
-        })}
+        {isMobile ? (
+          <button
+            onClick={() => setMenuOpen((o) => !o)}
+            className="ticket-edge"
+            style={{
+              '--ticket-bg': menuOpen ? '#CF1F14' : '#FDF7EC',
+              background: menuOpen ? '#CF1F14' : '#FDF7EC',
+              color: menuOpen ? '#FDF7EC' : '#2B130C',
+              border: 'none',
+              padding: '10px 12px 9px',
+              fontSize: 12.5,
+              fontWeight: 800,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+              boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+            }}
+          >
+            <span>Sections</span>
+            {menuOpen ? <X size={13} /> : <ChevronDown size={13} />}
+          </button>
+        ) : (
+          NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <button
+                key={link.id}
+                onClick={() => handleNav(link.id)}
+                className="ticket-edge"
+                style={{
+                  '--ticket-bg': isActive ? '#CF1F14' : '#FDF7EC',
+                  background: isActive ? '#CF1F14' : '#FDF7EC',
+                  color: isActive ? '#FDF7EC' : '#2B130C',
+                  border: 'none',
+                  padding: '13px 16px 12px',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.18)',
+                  transition: 'transform 160ms ease, background-color 160ms ease',
+                  transform: isActive ? 'translateY(3px)' : 'translateY(0)',
+                }}
+              >
+                {link.label}
+              </button>
+            );
+          })
+        )}
 
         {/* Mute ticket */}
         <button
@@ -112,7 +144,7 @@ export default function Navbar() {
             background: '#B91C14',
             color: '#FDF7EC',
             border: 'none',
-            padding: '13px 14px 10px',
+            padding: isMobile ? '10px 11px 8px' : '13px 14px 10px',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -120,56 +152,116 @@ export default function Navbar() {
             boxShadow: '0 4px 12px rgba(0,0,0,0.18)',
           }}
         >
-          {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+          {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
         </button>
 
         {/* Order weight ticket */}
         <button
-          onClick={() => scrollToSection('order')}
+          onClick={() => handleNav('order')}
           className="ticket-edge"
           style={{
             '--ticket-bg': '#FDF7EC',
             background: '#FDF7EC',
             color: '#2B130C',
             border: 'none',
-            padding: '13px 18px 12px',
-            fontSize: 13,
+            padding: isMobile ? '10px 12px 9px' : '13px 18px 12px',
+            fontSize: isMobile ? 12.5 : 13,
             fontWeight: 800,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            gap: 7,
+            gap: 6,
             boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
           }}
         >
-          <Clock size={15} />
+          <Clock size={14} />
           <span>{totalWeight > 0 ? `${totalWeight.toLocaleString()} g` : 'Order'}</span>
         </button>
       </nav>
 
-      {/* Right spacer / floating toast */}
-      <div style={{ width: 96, display: 'flex', justifyContent: 'flex-end', paddingTop: 14 }}>
-        {toast && (
-          <div
-            key={toast.key}
+      {/* Mobile hanging sections drawer */}
+      {isMobile && menuOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 48,
+            left: 12,
+            right: 12,
+            pointerEvents: 'auto',
+            background: '#FDF7EC',
+            borderRadius: 14,
+            padding: 10,
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 6,
+            boxShadow: '0 18px 40px rgba(0,0,0,0.35)',
+            zIndex: 70,
+          }}
+        >
+          {NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <button
+                key={link.id}
+                onClick={() => handleNav(link.id)}
+                style={{
+                  background: isActive ? '#CF1F14' : '#F4E8D4',
+                  color: isActive ? '#FDF7EC' : '#2B130C',
+                  border: 'none',
+                  borderRadius: 10,
+                  padding: '11px 12px',
+                  fontSize: 13.5,
+                  fontWeight: 800,
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                }}
+              >
+                {link.label}
+              </button>
+            );
+          })}
+          <button
+            onClick={() => handleNav('order')}
             style={{
-              position: 'fixed',
-              top: 58,
-              right: 24,
               background: '#2B130C',
               color: '#FDF7EC',
-              padding: '8px 14px',
+              border: 'none',
               borderRadius: 10,
-              fontSize: 13,
-              fontWeight: 700,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
-              pointerEvents: 'none',
+              padding: '11px 12px',
+              fontSize: 13.5,
+              fontWeight: 800,
+              textAlign: 'left',
+              cursor: 'pointer',
             }}
           >
-            {toast.label}
-          </div>
-        )}
-      </div>
+            Order slip
+          </button>
+        </div>
+      )}
+
+      {/* Right spacer / floating toast */}
+      {!isMobile && <div style={{ width: 96 }} />}
+      {toast && (
+        <div
+          key={toast.key}
+          style={{
+            position: 'fixed',
+            top: isMobile ? 54 : 58,
+            right: isMobile ? 12 : 24,
+            background: '#2B130C',
+            color: '#FDF7EC',
+            padding: '8px 14px',
+            borderRadius: 10,
+            fontSize: 13,
+            fontWeight: 700,
+            boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
+            pointerEvents: 'none',
+            zIndex: 80,
+          }}
+        >
+          {toast.label}
+        </div>
+      )}
     </header>
   );
 }

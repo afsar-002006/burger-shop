@@ -4,12 +4,14 @@ import { MENU_SPREADS } from '../data/menuData';
 import { FoodVisual } from '../utils/cutout';
 import { useOrder } from '../store/OrderContext';
 import { soundFX } from '../utils/sound';
+import { useIsMobile } from '../utils/useIsMobile';
 
 export default function MenuBookSection() {
   const [spreadIdx, setSpreadIdx] = useState(1);
   const [stampedIds, setStampedIds] = useState({});
   const [flipping, setFlipping] = useState(false);
   const { addItem } = useOrder();
+  const isMobile = useIsMobile(860);
   const spread = MENU_SPREADS[spreadIdx];
 
   const changeSpread = (next) => {
@@ -42,131 +44,143 @@ export default function MenuBookSection() {
       className="wood-table"
       style={{
         position: 'relative',
-        minHeight: '100vh',
+        minHeight: '100svh',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '86px 24px 30px',
+        padding: isMobile ? '72px 14px 24px' : '86px 24px 30px',
       }}
     >
       <div className="leaf-shadows" />
 
-      {/* Decorative flanking table props */}
-      <FoodVisual
-        model="fries"
-        alt=""
-        style={{
-          position: 'absolute',
-          left: -35,
-          bottom: 40,
-          width: 220,
-          pointerEvents: 'none',
-          filter: 'drop-shadow(0 18px 24px rgba(0,0,0,0.45))',
-        }}
-      />
-      <FoodVisual
-        model="pizza"
-        alt=""
-        style={{
-          position: 'absolute',
-          right: -60,
-          top: 85,
-          width: 260,
-          pointerEvents: 'none',
-          filter: 'drop-shadow(0 18px 24px rgba(0,0,0,0.45))',
-        }}
-      />
-      <FoodVisual
-        model="cola"
-        alt=""
-        style={{
-          position: 'absolute',
-          right: 16,
-          bottom: 18,
-          width: 140,
-          pointerEvents: 'none',
-          transform: 'rotate(-14deg)',
-          filter: 'drop-shadow(0 16px 20px rgba(0,0,0,0.45))',
-        }}
-      />
+      {/* Decorative flanking table props on desktop only */}
+      {!isMobile && (
+        <>
+          <FoodVisual
+            model="fries"
+            alt=""
+            style={{
+              position: 'absolute',
+              left: -35,
+              bottom: 40,
+              width: 220,
+              pointerEvents: 'none',
+              filter: 'drop-shadow(0 18px 24px rgba(0,0,0,0.45))',
+            }}
+          />
+          <FoodVisual
+            model="pizza"
+            alt=""
+            style={{
+              position: 'absolute',
+              right: -60,
+              top: 85,
+              width: 260,
+              pointerEvents: 'none',
+              filter: 'drop-shadow(0 18px 24px rgba(0,0,0,0.45))',
+            }}
+          />
+          <FoodVisual
+            model="cola"
+            alt=""
+            style={{
+              position: 'absolute',
+              right: 16,
+              bottom: 18,
+              width: 140,
+              pointerEvents: 'none',
+              transform: 'rotate(-14deg)',
+              filter: 'drop-shadow(0 16px 20px rgba(0,0,0,0.45))',
+            }}
+          />
+        </>
+      )}
 
-      {/* Open printed menu book */}
+      {/* Open printed menu book (1 page on phone, 2-page spread on desktop) */}
       <div
         style={{
           position: 'relative',
           zIndex: 10,
           margin: 'auto',
-          width: 'min(980px, 94vw)',
-          minHeight: 530,
+          width: isMobile ? '100%' : 'min(980px, 94vw)',
+          minHeight: isMobile ? 'auto' : 530,
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
           borderRadius: 12,
-          boxShadow: '0 28px 60px rgba(0,0,0,0.52), 0 0 0 6px #3B1F0D',
+          boxShadow: '0 24px 50px rgba(0,0,0,0.52), 0 0 0 5px #3B1F0D',
           transform: flipping ? 'scaleX(0.96) rotateY(8deg)' : 'scaleX(1) rotateY(0deg)',
           transition: 'transform 200ms ease',
           overflow: 'hidden',
         }}
       >
-        {/* Left page */}
+        {/* Left page (compact banner header on mobile, full page on desktop) */}
         <div
           style={{
             position: 'relative',
             backgroundColor: spread.accent,
-            padding: '32px 28px 24px',
+            padding: isMobile ? '16px 18px' : '32px 28px 24px',
             display: 'flex',
-            flexDirection: 'column',
+            flexDirection: isMobile ? 'row' : 'column',
+            alignItems: isMobile ? 'center' : 'stretch',
             justifyContent: 'space-between',
-            boxShadow: 'inset -18px 0 28px rgba(0,0,0,0.16)',
-            minHeight: 480,
+            gap: isMobile ? 12 : 0,
+            boxShadow: isMobile ? 'inset 0 -10px 20px rgba(0,0,0,0.14)' : 'inset -18px 0 28px rgba(0,0,0,0.16)',
+            minHeight: isMobile ? 110 : 480,
           }}
         >
-          <h2
-            className="font-display"
-            style={{
-              fontSize: 'clamp(42px, 5vw, 62px)',
-              lineHeight: 0.92,
-              color: '#8E160E',
-              textShadow: '0 2px 0 rgba(255,255,255,0.2)',
-            }}
-          >
-            {spread.label}
-          </h2>
+          <div>
+            <h2
+              className="font-display"
+              style={{
+                fontSize: isMobile ? 30 : 'clamp(42px, 5vw, 62px)',
+                lineHeight: 0.92,
+                color: '#8E160E',
+                textShadow: '0 2px 0 rgba(255,255,255,0.2)',
+              }}
+            >
+              {spread.label}
+            </h2>
+            {isMobile && (
+              <p style={{ fontSize: 12.5, fontWeight: 700, color: '#2B130C', marginTop: 4 }}>{spread.blurb}</p>
+            )}
+          </div>
 
-          {/* Starburst behind photorealistic pop-up dish */}
           <div
             style={{
               position: 'relative',
-              flex: 1,
+              flex: isMobile ? '0 0 auto' : 1,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: 12,
+              padding: isMobile ? 0 : 12,
             }}
           >
-            <div
-              style={{
-                position: 'absolute',
-                width: 280,
-                height: 280,
-                background: 'radial-gradient(circle, rgba(253,247,236,0.52) 0%, transparent 66%)',
-                pointerEvents: 'none',
-              }}
-            />
+            {!isMobile && (
+              <div
+                style={{
+                  position: 'absolute',
+                  width: 280,
+                  height: 280,
+                  background: 'radial-gradient(circle, rgba(253,247,236,0.52) 0%, transparent 66%)',
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
             <FoodVisual
               model={heroModel}
               alt={spread.label}
               style={{
                 position: 'relative',
-                width: 'min(265px, 68%)',
+                width: isMobile ? 84 : 'min(265px, 68%)',
                 height: 'auto',
                 objectFit: 'contain',
-                filter: 'drop-shadow(0 20px 22px rgba(0,0,0,0.35))',
+                filter: 'drop-shadow(0 16px 18px rgba(0,0,0,0.35))',
               }}
             />
           </div>
 
-          <p style={{ fontSize: 15, fontWeight: 700, color: '#2B130C' }}>{spread.blurb}</p>
+          {!isMobile && <p style={{ fontSize: 15, fontWeight: 700, color: '#2B130C' }}>{spread.blurb}</p>}
         </div>
 
         {/* Right page */}
@@ -174,7 +188,7 @@ export default function MenuBookSection() {
           style={{
             position: 'relative',
             backgroundColor: '#FDF7EC',
-            padding: '28px 30px',
+            padding: isMobile ? '18px 14px' : '28px 30px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -186,8 +200,8 @@ export default function MenuBookSection() {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: 14,
-              fontSize: 13,
+              marginBottom: 12,
+              fontSize: 12.5,
               fontWeight: 700,
               color: '#7B6155',
             }}
@@ -198,7 +212,7 @@ export default function MenuBookSection() {
             </span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, flex: 1, justifyContent: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1, justifyContent: 'center' }}>
             {spread.dishes.map((dish) => {
               const stampedCount = stampedIds[dish.id] || 0;
               const thumbModel =
@@ -242,10 +256,10 @@ export default function MenuBookSection() {
                   style={{
                     position: 'relative',
                     display: 'grid',
-                    gridTemplateColumns: '68px 1fr auto',
+                    gridTemplateColumns: isMobile ? '50px 1fr auto' : '68px 1fr auto',
                     alignItems: 'center',
-                    gap: 14,
-                    padding: '10px 12px',
+                    gap: isMobile ? 10 : 14,
+                    padding: isMobile ? '8px 10px' : '10px 12px',
                     borderRadius: 12,
                     border: '1px solid rgba(43,19,12,0.09)',
                     background: stampedCount > 0 ? '#FFF2E0' : '#FFFFFF',
@@ -256,7 +270,7 @@ export default function MenuBookSection() {
                   <FoodVisual
                     model={thumbModel}
                     alt={dish.name}
-                    style={{ width: 64, height: 64, objectFit: 'contain' }}
+                    style={{ width: isMobile ? 48 : 64, height: isMobile ? 48 : 64, objectFit: 'contain' }}
                   />
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -269,6 +283,7 @@ export default function MenuBookSection() {
                           alignItems: 'center',
                           justifyContent: 'center',
                           borderRadius: 2,
+                          flexShrink: 0,
                         }}
                       >
                         <span
@@ -280,15 +295,17 @@ export default function MenuBookSection() {
                           }}
                         />
                       </span>
-                      <span style={{ fontWeight: 800, fontSize: 16, color: '#2B130C' }}>{dish.name}</span>
+                      <span style={{ fontWeight: 800, fontSize: isMobile ? 14.5 : 16, color: '#2B130C' }}>
+                        {dish.name}
+                      </span>
                     </div>
-                    <p style={{ fontSize: 12.5, color: '#6F5447', marginTop: 2, lineHeight: 1.35 }}>{dish.desc}</p>
+                    <p style={{ fontSize: 12, color: '#6F5447', marginTop: 2, lineHeight: 1.3 }}>{dish.desc}</p>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div className="font-display" style={{ fontSize: 18, color: '#2B130C' }}>
+                    <div className="font-display" style={{ fontSize: isMobile ? 16 : 18, color: '#2B130C' }}>
                       ₹{dish.price}
                     </div>
-                    <div style={{ fontSize: 11.5, fontWeight: 700, color: '#7B6155' }}>{dish.weight} g</div>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#7B6155' }}>{dish.weight} g</div>
                   </div>
 
                   {stampedCount > 0 && (
@@ -296,15 +313,15 @@ export default function MenuBookSection() {
                       className="animate-stamp font-display"
                       style={{
                         position: 'absolute',
-                        right: 78,
-                        top: 10,
-                        border: '2.5px solid #CF1F14',
+                        right: isMobile ? 56 : 78,
+                        top: 8,
+                        border: '2px solid #CF1F14',
                         color: '#CF1F14',
-                        padding: '2px 8px',
+                        padding: '2px 7px',
                         borderRadius: 6,
-                        fontSize: 11,
+                        fontSize: 10,
                         letterSpacing: '0.06em',
-                        background: 'rgba(253,247,236,0.9)',
+                        background: 'rgba(253,247,236,0.92)',
                       }}
                     >
                       ADDED ×{stampedCount}
@@ -325,8 +342,8 @@ export default function MenuBookSection() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 16,
-          marginTop: 18,
+          gap: isMobile ? 10 : 16,
+          marginTop: 16,
           flexWrap: 'wrap',
         }}
       >
@@ -361,7 +378,7 @@ export default function MenuBookSection() {
               color: '#FDF7EC',
               opacity: i === spreadIdx ? 1 : 0.65,
               fontWeight: 800,
-              fontSize: 14,
+              fontSize: isMobile ? 12.5 : 14,
               padding: '4px 2px',
               cursor: 'pointer',
             }}
