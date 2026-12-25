@@ -39,7 +39,7 @@ function UniqBurgerApp() {
           }
         });
       },
-      { threshold: 0.35 }
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 }
     );
 
     SECTION_IDS.forEach((id) => {

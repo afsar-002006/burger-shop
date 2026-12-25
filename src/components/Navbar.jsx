@@ -23,6 +23,15 @@ export default function Navbar() {
     scrollToSection(id);
   };
 
+  const isLightLogoBg =
+    activeSection === 'burger-layers' || activeSection === 'scale' || activeSection === 'footer';
+  const logoColor =
+    activeSection === 'burger-layers' || activeSection === 'footer'
+      ? '#9A1910'
+      : activeSection === 'scale'
+      ? '#2B130C'
+      : '#FDF7EC';
+
   return (
     <header
       style={{
@@ -51,8 +60,9 @@ export default function Navbar() {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          color: '#FDF7EC',
-          textShadow: '0 2px 10px rgba(0,0,0,0.28)',
+          color: logoColor,
+          textShadow: isLightLogoBg ? 'none' : '0 2px 10px rgba(0,0,0,0.28)',
+          transition: 'color 240ms ease',
           flexShrink: 0,
         }}
       >
@@ -68,7 +78,8 @@ export default function Navbar() {
             width: isMobile ? 54 : 68,
             height: isMobile ? 6 : 8,
             borderRadius: '3px 3px 6px 6px',
-            background: '#FDF7EC',
+            background: logoColor,
+            transition: 'background-color 240ms ease',
           }}
         />
       </button>
@@ -109,7 +120,16 @@ export default function Navbar() {
         ) : (
           NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
-            return (
+            const isLightLogoBg =
+    activeSection === 'burger-layers' || activeSection === 'scale' || activeSection === 'footer';
+  const logoColor =
+    activeSection === 'burger-layers' || activeSection === 'footer'
+      ? '#9A1910'
+      : activeSection === 'scale'
+      ? '#2B130C'
+      : '#FDF7EC';
+
+  return (
               <button
                 key={link.id}
                 onClick={() => handleNav(link.id)}
@@ -200,7 +220,16 @@ export default function Navbar() {
         >
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
-            return (
+            const isLightLogoBg =
+    activeSection === 'burger-layers' || activeSection === 'scale' || activeSection === 'footer';
+  const logoColor =
+    activeSection === 'burger-layers' || activeSection === 'footer'
+      ? '#9A1910'
+      : activeSection === 'scale'
+      ? '#2B130C'
+      : '#FDF7EC';
+
+  return (
               <button
                 key={link.id}
                 onClick={() => handleNav(link.id)}
